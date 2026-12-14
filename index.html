@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#18181a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Job Tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Job Tracker</title>
+<script>(function(){try{var t=localStorage.getItem("jobTracker.theme");document.documentElement.setAttribute("data-theme",t==="light"||t==="match"?t:"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<style>
+  :root {
+    --bg: #faf9f7; --surface: #ffffff; --surface-2: #f3f2ee;
+    --border: rgba(20,20,16,0.12); --border-strong: rgba(20,20,16,0.22);
+    --text: #1c1c1a; --muted: #6b6b64; --faint: #9a9a90;
+    --accent: #2f6fed; --accent-soft: #e7eefc; --accent-text: #2f6fed;
+    --success: #1a8f6a; --success-soft: #e2f3ec;
+    --warn: #b5710c; --warn-soft: #f7ecd9;
+    --danger: #cf4326; --danger-soft: #fbe9e4;
+    --orange: #b4560f;
+    --radius: 10px; --radius-sm: 7px;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  :root[data-theme="dark"] {
+      --bg: #18181a; --surface: #232326; --surface-2: #2c2c30;
+      --border: rgba(255,255,255,0.13); --border-strong: rgba(255,255,255,0.24);
+      --text: #ededeb; --muted: #a0a09a; --faint: #75756f;
+      --accent: #5b8def; --accent-soft: #20304e; --accent-text: #5b8def;
+      --success: #41b48c; --success-soft: #1d3a30;
+      --warn: #d9a04a; --warn-soft: #3a2e16;
+      --danger: #e2654a; --danger-soft: #3d2019;
+      --orange: #ffb27a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="match"] {
+      --bg: #18181a; --surface: #232326; --surface-2: #2c2c30;
+      --border: rgba(255,255,255,0.13); --border-strong: rgba(255,255,255,0.24);
+      --text: #ededeb; --muted: #a0a09a; --faint: #75756f;
+      --accent: #5b8def; --accent-soft: #20304e; --accent-text: #5b8def;
+      --success: #41b48c; --success-soft: #1d3a30;
+      --warn: #d9a04a; --warn-soft: #3a2e16;
+      --danger: #e2654a; --danger-soft: #3d2019;
+      --orange: #ffb27a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 22px 20px 60px; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 25px; letter-spacing: -0.02em; }
+  .brand .dot { width: 15px; height: 15px; border-radius: 4px; background: var(--accent); }
+  .head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  nav.tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: var(--radius); }
+  nav.tabs button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; }
+  nav.tabs button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .stat { background: var(--surface-2); border-radius: var(--radius); padding: 12px 14px; }
+  .stat .label { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .stat .val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .timer-card { margin-bottom: 22px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  label.lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input[type=text], input[type=email], input[type=tel], input[type=search], input[type=number], input[type=datetime-local], input[type=date], select, textarea {
+    width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  textarea { resize: vertical; min-height: 38px; max-height: 50vh; overflow-y: auto; line-height: 1.45; }
+  input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+
+  .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .clock { font-family: var(--mono); font-size: 42px; font-weight: 600; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
+  .running-meta { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .running-meta strong { color: var(--text); font-weight: 600; }
+
+  .btns { display: flex; gap: 9px; flex-wrap: wrap; }
+  button.btn { font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; border-radius: var(--radius-sm); padding: 9px 16px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; gap: 7px; transition: transform .05s ease; }
+  button.btn:hover { background: var(--surface-2); }
+  button.btn:active { transform: scale(0.98); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.btn.primary:hover { filter: brightness(1.05); background: var(--accent); }
+  button.btn.danger { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+  button.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 6px 8px; }
+  button.btn.ghost:hover { background: var(--surface-2); color: var(--text); }
+  button.btn.small { padding: 6px 11px; font-size: 13px; }
+  button.btn:disabled { opacity: 0.4; cursor: default; }
+  button.btn:disabled:hover { background: var(--surface); }
+  button.btn.ghost:disabled:hover { background: transparent; }
+
+  .section-label { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .entry { display: flex; align-items: center; gap: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 14px; }
+  .entry.muted { background: var(--surface-2); border-color: transparent; opacity: 0.85; }
+  .badge { font-size: 12px; font-weight: 600; font-family: var(--mono); color: var(--accent-text); background: var(--accent-soft); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .badge.gray { color: var(--muted); background: var(--surface); }
+  .entry .body { flex: 1; min-width: 0; }
+  .entry .body .t { font-size: 14px; }
+  .entry .body .sub { font-size: 12px; color: var(--faint); }
+  .entry .dur { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .entry .icons { display: flex; gap: 2px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+  .pill .ring { width: 7px; height: 7px; border-radius: 50%; }
+  .meta-date { font-size: 12px; color: var(--faint); white-space: nowrap; }
+  .rate-cell { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .st-pill { font-size: 11px; padding: 2px 8px; border-radius: 5px; white-space: nowrap; border: 1px solid transparent; cursor: pointer; font: inherit; line-height: 1.4; }
+  .st-pill.st-unbilled { color: var(--muted); background: var(--surface-2); }
+  .st-pill.st-sent { color: var(--warn); background: var(--warn-soft); }
+  .st-pill.st-paid { color: var(--success); background: var(--success-soft); }
+  .st-pill:hover { border-color: var(--border-strong); }
+  .amt-sent { color: var(--warn) !important; }
+  .amt-paid { color: var(--success) !important; }
+  .rep-series-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 4px 4px; }
+  .rep-series-head .nm { font-family: var(--mono); font-weight: 600; font-size: 13px; color: var(--muted); }
+  .rep-series-head .ct { font-size: 12px; color: var(--faint); }
+
+  .empty { text-align: center; color: var(--faint); font-size: 14px; padding: 26px 10px; border: 1px dashed var(--border); border-radius: var(--radius); }
+  .add-form { background: var(--surface-2); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 22px; }
+  .add-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: end; }
+  .add-grid .full { grid-column: 1 / -1; }
+  .block { margin-bottom: 26px; }
+
+  .collapse-head { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .collapse-head:hover .section-label { color: var(--text); }
+  .chev { display: inline-flex; color: var(--faint); transition: transform .15s ease; }
+  .chev.open { transform: rotate(90deg); }
+
+  .series-head { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 7px 4px; user-select: none; }
+  .reg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .reg-head-actions { display: flex; align-items: center; gap: 8px; }
+  .fin-table { font-size: 14px; }
+  .fin-row { display: flex; align-items: baseline; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid var(--border); }
+  .fin-row .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .fin-row.fin-total { border-bottom: 0; border-top: 2px solid var(--border); margin-top: 4px; font-weight: 700; }
+  .fin-zero { color: var(--faint); }
+  .job-paid-tag { font-size: 11px; font-weight: 600; color: var(--success); background: var(--success-soft); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+  .series-head:hover { color: var(--text); }
+  .series-name { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+  .series-count { font-size: 12px; color: var(--faint); }
+
+  .job-head { cursor: pointer; }
+  .job-head:hover { background: var(--surface-2); }
+
+  .client-card { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
+  .client-head { display: flex; align-items: center; gap: 13px; padding: 11px 14px; cursor: pointer; }
+  .client-head:hover { background: var(--surface-2); }
+  .client-head .body { flex: 1; min-width: 0; }
+  .client-head .body .t { font-size: 14px; }
+  .client-head .body .sub { font-size: 12px; color: var(--faint); }
+  .client-head .icons { display: flex; gap: 2px; }
+  .client-detail { padding: 4px 14px 14px 40px; background: var(--surface-2); border-top: 1px solid var(--border); }
+  .cd-row { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .cd-row:last-child { border-bottom: 0; }
+  .cd-l { flex: 0 0 84px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); padding-top: 2px; }
+  .cd-v { flex: 1; font-size: 14px; color: var(--text); }
+  .cd-v.pre { white-space: pre-wrap; }
+  .cd-jobs { margin: 0; padding-left: 18px; }
+  .cd-jobs li { font-family: var(--mono); font-size: 13px; margin: 1px 0; }
+  .client-search { margin-bottom: 12px; }
+  .client-none { color: var(--faint); font-size: 14px; padding: 10px 2px; }
+  .job-entries { padding: 7px 0 3px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .job-entries .entry { background: var(--surface-2); border-color: transparent; }
+  .job-entries .t { font-weight: 500; }
+  .job-entries .when { color: var(--faint); font-weight: 400; font-size: 12px; }
+  .job-entries .line2 { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .job-entries .line3 { font-size: 12px; color: var(--faint); margin-top: 1px; }
+  .job-tools { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 0 4px 16px; }
+  .task-sub { margin: 4px 0 6px 16px; padding: 9px 12px; background: var(--surface-2); border-radius: var(--radius-sm); }
+  .task-sub .ts-title { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); margin-bottom: 5px; }
+  .task-sub-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 2px 0; }
+  .task-sub-row .tname { color: var(--muted); }
+  .task-sub-row .tnum { font-family: var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .task-row .icons button:disabled { opacity: 0.25; }
+
+  .combo { position: relative; }
+  .combo-panel { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 8px 24px rgba(0,0,0,0.14); max-height: 270px; overflow-y: auto; z-index: 30; padding: 4px; }
+  .combo-series { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); padding: 8px 10px 3px; }
+  .combo-item { display: flex; align-items: baseline; gap: 9px; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  .combo-item:hover, .combo-item.hl { background: var(--surface-2); }
+  .combo-item .c { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent-text); }
+  .combo-item .cl { font-size: 13px; }
+  .combo-item .ds { font-size: 12px; color: var(--faint); margin-left: auto; }
+  .combo-empty { padding: 14px; color: var(--faint); font-size: 13px; text-align: center; }
+
+  .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .quick-label { font-size: 12px; color: var(--muted); width: 100%; margin-bottom: 2px; }
+
+  .billing-row { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); margin-bottom: 16px; flex-wrap: wrap; }
+  .billing-row select { width: auto; }
+
+  .rep-quick { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 16px; }
+  .rep-quick button { font-size: 13px; padding: 7px 12px; }
+  .rep-quick button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+  .foot { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--faint); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .foot .store-ok { color: var(--success); }
+  .foot .store-warn { color: var(--danger); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .modal { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); width: 100%; max-width: 440px; padding: 20px 22px; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+  .modal .field { margin-bottom: 12px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: var(--radius-sm); padding: 3px; gap: 3px; margin-bottom: 12px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 5px; cursor: pointer; }
+  .seg button.active { background: var(--surface); color: var(--text); }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); font-size: 13px; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s ease; pointer-events: none; z-index: 60; }
+  .toast.show { opacity: 1; }
+
+  .print-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 80; overflow: auto; padding: 24px; }
+  .print-bar { max-width: 720px; margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 9px; }
+  .print-doc { max-width: 720px; margin: 0 auto; background: var(--surface); color: var(--text); padding: 32px 34px; border-radius: 8px; border: 1px solid var(--border); }
+  .print-doc h2 { margin: 0 0 2px; font-size: 20px; }
+  .print-doc .pcode { font-family: var(--mono); color: var(--accent-text); font-weight: 600; }
+  .print-doc .pmeta { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .print-doc table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  .print-doc th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); border-bottom: 1px solid var(--border); padding: 7px 6px; }
+  .print-doc td { padding: 7px 6px; border-bottom: 1px solid var(--border); }
+  .print-doc td.num, .print-doc th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .print-doc .pnote { font-size: 12px; color: var(--muted); margin-top: 3px; padding-left: 13px; position: relative; }
+  .print-doc .pnote:before { content: "\2022"; position: absolute; left: 2px; }
+  .print-doc .pnotes { margin: -8px 0 18px; padding-left: 20px; font-size: 13px; color: var(--muted); }
+  .print-doc .pnotes li { margin: 2px 0; }
+  .print-doc .ptotals { margin-top: 14px; font-size: 14px; }
+  .print-doc .ptotals div { display: flex; justify-content: space-between; padding: 3px 0; }
+  .print-doc .ptotals .grand { font-weight: 700; border-top: 2px solid var(--border-strong); margin-top: 6px; padding-top: 8px; }
+
+  .print-doc.inv { font-size: 14px; }
+  .print-doc.inv td.num, .print-doc.inv th.num { font-family: var(--mono); }
+  .print-doc .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .print-doc .inv-logo { max-height: 46px; max-width: 180px; margin-bottom: 10px; display: block; }
+  .print-doc .inv-biz { font-size: 19px; font-weight: 700; }
+  .print-doc .inv-contact { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.65; }
+  .print-doc .inv-abn { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 3px; }
+  .print-doc .inv-meta { text-align: right; white-space: nowrap; }
+  .print-doc .inv-title { font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: .01em; }
+  .print-doc .inv-no { margin-top: 9px; }
+  .print-doc .inv-no .lbl { font-size: 12px; color: var(--faint); }
+  .print-doc .inv-no .num { font-size: 19px; font-weight: 700; font-family: var(--mono); }
+  .print-doc .inv-dates { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.85; }
+  .print-doc .inv-dates .strong { color: var(--text); }
+  .print-doc .inv-job { font-size: 13.5px; margin-top: 16px; line-height: 1.5; }
+  .print-doc .inv-job .lbl { color: var(--faint); }
+  .print-doc .inv-job .pcode { font-size: 14px; }
+  .print-doc .inv-job .sep { color: var(--faint); margin: 0 3px; }
+  .print-doc .inv-job .jd { color: var(--text); }
+  .print-doc .inv-rule { height: 2px; background: var(--accent); border-radius: 1px; margin: 20px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-doc .inv-mid { display: flex; justify-content: space-between; gap: 24px; }
+  .print-doc .lbl-cap { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  .print-doc .inv-billto .nm { font-size: 14px; font-weight: 600; margin-top: 4px; }
+  .print-doc .inv-billto .em { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .print-doc .inv-notes { max-width: 310px; }
+  .print-doc .inv-notes ul { margin: 6px 0 0; padding-left: 17px; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .print-doc .inv-notes li { margin: 2px 0; }
+  .print-doc .inv-totals { display: flex; flex-direction: column; align-items: flex-end; margin-top: 14px; }
+  .print-doc .inv-totals .row { display: flex; justify-content: space-between; width: 260px; font-size: 13px; padding: 4px 2px; }
+  .print-doc .inv-totals .row span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .print-doc .inv-totals .row.grand { border-top: 1.5px solid var(--border-strong); margin-top: 5px; padding-top: 9px; font-weight: 700; font-size: 14px; }
+  .print-doc .inv-totals .row.grand span:last-child { color: var(--accent); }
+  .print-doc .inv-pay { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .print-doc .inv-pay .pstrong { color: var(--text); }
+
+  .set-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+  .set-card h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .set-grid .full { grid-column: 1 / -1; }
+  .set-check { display: flex; align-items: center; gap: 9px; font-size: 14px; margin: 10px 0; }
+  .set-check input { width: auto; }
+  .inv-list-row { display: flex; align-items: center; gap: 12px; }
+  .inv-list-row .innum { font-family: var(--mono); font-weight: 600; color: var(--accent-text); font-size: 13px; }
+  .inv-list-row .intot { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  .inv-lines { margin-top: 4px; }
+  .inv-lines table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .inv-lines th { text-align: right; font-size: 11px; color: var(--faint); padding: 4px 4px; border-bottom: 1px solid var(--border); }
+  .inv-lines th.tl { text-align: left; }
+  .inv-lines td { padding: 4px 4px; }
+  .inv-lines td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .inv-hrs-ed { display: none; }
+  .inv-lines.adjust-on .inv-hrs-ed { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .inv-lines.adjust-on .inv-hrs-ro { display: none; }
+  .inv-hrs { width: 62px; text-align: right; font-family: var(--mono); padding: 5px 7px; }
+  .inv-trk { font-size: 11px; color: var(--faint); white-space: nowrap; }
+  .totals.four { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 560px) { .totals.four { grid-template-columns: repeat(2, 1fr); } }
+
+  .hide { display: none !important; }
+  .icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (max-width: 560px) {
+    .field-row { grid-template-columns: 1fr; }
+    .totals { grid-template-columns: 1fr; }
+    .clock { font-size: 36px; }
+    .meta-date { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+
+  @page { margin: 0; }
+  @media print {
+    :root, :root[data-theme] {
+    --bg: #faf9f7; --surface: #ffffff; --surface-2: #f3f2ee;
+    --border: rgba(20,20,16,0.12); --border-strong: rgba(20,20,16,0.22);
+    --text: #1c1c1a; --muted: #6b6b64; --faint: #9a9a90;
+    --accent: #2f6fed; --accent-soft: #e7eefc; --accent-text: #2f6fed;
+    --success: #1a8f6a; --success-soft: #e2f3ec;
+    --warn: #b5710c; --warn-soft: #f7ecd9;
+    --danger: #cf4326; --danger-soft: #fbe9e4;
+    --orange: #b4560f;
+    }
+    html, body { background: #fff; }
+    body > *:not(#printRoot) { display: none !important; }
+    #printRoot { position: static; }
+    .print-overlay { position: static; padding: 0; background: #fff; }
+    .print-bar { display: none !important; }
+    .print-doc { border: 0; max-width: none; padding: 14mm 14mm; background: #fff; color: #000; }
+  }
+  /* ---------- version 1.0 additions ---------- */
+  .added-by { color: var(--orange); font-size: 12px; white-space: nowrap; }
+  .entry.overdue { border-color: rgba(226,101,74,.55); background: linear-gradient(90deg, var(--danger-soft), var(--surface) 45%); }
+  .st-pill.st-overdue { color: var(--danger); background: var(--danger-soft); font-weight: 600; cursor: default; }
+  .sync-line { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--faint); cursor: pointer; }
+  .sync-line .d, .sync-pill .d { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .sync-line.ok { color: var(--success); } .sync-line.ok .d, .sync-pill.ok .d { background: var(--success); }
+  .sync-line.busy .d, .sync-pill.busy .d { background: var(--warn); }
+  .sync-line.err { color: var(--danger); } .sync-line.err .d, .sync-pill.err .d { background: var(--danger); }
+  .sync-pill { display: none; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); background: none; border: 0; padding: 6px 4px; font: inherit; font-size: 12px; cursor: pointer; }
+  .sync-pill.ok { color: var(--success); } .sync-pill.err { color: var(--danger); }
+  .welcome-opt { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border); }
+  .welcome-opt span { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .fin-gst { font-size: 12px; color: var(--faint); margin-left: 8px; }
+  .gear { display: none; }
+  #btabs { display: none; }
+  .phone-only { display: none; }
+  .browser-note { display: none; }
+
+  /* running timer: blue edge with a slow breathing glow (paused: still) */
+  .timer-card.has-timer { border: 2px solid rgba(91,141,239,.55); }
+  .timer-card.running { animation: jtBreathe 4s ease-in-out infinite; }
+  @keyframes jtBreathe {
+    0%, 100% { box-shadow: 0 0 7px 1.5px rgba(91,141,239,.15); }
+    50% { box-shadow: 0 0 27px 6px rgba(91,141,239,.50); }
+  }
+  @media (prefers-reduced-motion: reduce) { .timer-card.running { animation: none; box-shadow: 0 0 16px 3px rgba(91,141,239,.32); } }
+  .run-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--success); margin-right: 10px; }
+  .run-tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px rgba(65,180,140,.25); }
+  .run-tag.paused { color: var(--warn); } .run-tag.paused i { background: var(--warn); box-shadow: 0 0 0 4px rgba(217,160,74,.22); }
+  .pt-job { font-weight: 600; font-size: 16px; margin-top: 2px; }
+  .pt-sub { color: var(--muted); font-size: 13px; }
+
+  /* ---------- phone (iPhone Home Screen app) ---------- */
+  @media (max-width: 640px) {
+    html, body { height: 100%; overflow: hidden; }
+    .wrap { position: fixed; inset: 0; max-width: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      padding: calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 100px); }
+    header.top { margin-bottom: 12px; flex-wrap: nowrap; }
+    .brand { font-size: 21px; gap: 9px; }
+    .brand .dot { width: 13px; height: 13px; }
+    #tabs, #undoBtn, #redoBtn, .foot, .desk-only { display: none !important; }
+    .sync-pill { display: inline-flex; }
+    .gear { display: inline-flex; border: 0; background: none; color: var(--muted); padding: 6px; cursor: pointer; }
+    .gear svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .phone-only { display: block; }
+    #btabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--border);
+      padding: 7px 6px calc(env(safe-area-inset-bottom) + 6px); }
+    #btabs button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; cursor: pointer; }
+    #btabs button.active { color: var(--accent); }
+    #btabs svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toast { bottom: calc(env(safe-area-inset-bottom) + 96px); }
+    .browser-note.show { display: block; background: var(--danger-soft); color: var(--danger); font-size: 13px; padding: 9px 12px; border-radius: 9px; margin-bottom: 12px; }
+    .totals { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .totals .stat:nth-child(3):last-child { display: none; }
+    .stat .val { font-size: 20px; }
+    .timer-card { padding: 16px; }
+    .timer-card .clock { font-size: 46px; line-height: 1.1; margin: 4px 0; }
+    .timer-row { flex-direction: column; align-items: stretch; gap: 12px; }
+    .timer-row .btns { display: flex; gap: 8px; flex-wrap: nowrap; }
+    .timer-row .btns .btn { flex: 1; justify-content: center; padding: 12px 6px; font-size: 15px; font-weight: 600; }
+    .timer-row .btns .btn.ghost { background: var(--surface-2); color: var(--text); }
+    .quick-row { flex-direction: column; }
+    .quick-row .btn { width: 100%; padding: 11px 12px; font-size: 14px; }
+    .entry { gap: 9px; padding: 10px 11px; }
+    .entry .icons [data-action=archive-job], .entry .icons [data-action=del-job] { display: none; }
+    .timer-row .btns .btn[data-action=switch] { flex: 0 0 52px; }
+    .timer-row .btns .btn[data-action=switch] span { display: none; }
+    .entry .icons .btn.ghost { padding: 8px; }
+    .add-grid { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .rate-cell { font-size: 12px; }
+    .billing-row { display: none; }
+    .modal { max-height: calc(100vh - 60px); }
+    .overlay { align-items: flex-start; padding-top: calc(env(safe-area-inset-top) + 20px); }
+    input[type=text], input[type=email], input[type=tel], input[type=search], input[type=number], input[type=datetime-local], input[type=date], select, textarea { font-size: 16px; }
+    .client-detail { padding-left: 14px; }
+    .cd-v a { color: var(--accent-text); }
+  }
+</style>
+</head>
+<body>
+<div id="splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);color:var(--text);font:700 22px system-ui,-apple-system,sans-serif;z-index:100"><span style="width:14px;height:14px;border-radius:4px;background:#5b8def"></span>Job Tracker</div>
+<div class="wrap">
+  <div class="browser-note" id="browserNote">You are in the browser. For the app, open Job Tracker from its Home Screen icon (Safari: Share, then Add to Home Screen).</div>
+  <header class="top">
+    <div class="brand"><span class="dot"></span> Job Tracker</div>
+    <div class="head-right">
+      <button class="sync-pill" id="syncPill" data-action="sync-now" aria-label="Sync now"></button>
+      <button class="gear" data-action="device-settings" aria-label="Settings for this phone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+      <button class="btn ghost small" id="undoBtn" data-action="undo" aria-label="Undo last change" disabled><svg class="icon" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Undo</span></button>
+      <button class="btn ghost small" id="redoBtn" data-action="redo" aria-label="Redo change" disabled><svg class="icon" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg><span>Redo</span></button>
+      <nav class="tabs" id="tabs">
+        <button data-view="timer" class="active">Timer</button>
+        <button data-view="jobs">Jobs</button>
+        <button data-view="clients">Clients</button>
+        <button data-view="reports">Reports</button>
+        <button data-view="settings">Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="foot">
+    <span id="storeNote"></span>
+    <span>Kept on this device and synced through your Google Sheet.</span>
+  </div>
+</div>
+<nav id="btabs"></nav>
+
+<div id="modalRoot"></div>
+<div id="printRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ---------- storage: this device's copy, kept in the browser ---------- */
+var APP_VERSION = "1.0, 14 Dec 2026";
+var DB_KEY = "jobTracker.db";        /* shared data (jobs, time, clients, invoices, settings), this device's copy */
+var SYNC_KEY = "jobTracker.sync";    /* Google Sheet link, key and what was last synced */
+var WHO_KEY = "jobTracker.who";      /* this device's name, for "Added by" */
+var THEME_KEY = "jobTracker.theme";  /* dark, light or match */
+var LOCAL_KEY = "jobTracker.local";  /* per-device bits: timer, folded series, show paid, last active */
+
+/* per-device localStorage wrapper with in-memory fallback */
+var Local = (function () {
+  var usable = true, mem = {};
+  try { var t = "__jt_test__"; window.localStorage.setItem(t, "1"); window.localStorage.removeItem(t); }
+  catch (e) { usable = false; }
+  return {
+    usable: usable,
+    get: function (k) { if (usable) { try { return window.localStorage.getItem(k); } catch (e) {} } return (k in mem) ? mem[k] : null; },
+    set: function (k, v) { if (usable) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } } mem[k] = v; return true; },
+    del: function (k) { if (usable) { try { window.localStorage.removeItem(k); return; } catch (e) {} } delete mem[k]; }
+  };
+})();
+function who() { return (Local.get(WHO_KEY) || "").trim(); }
+function themePref() { var t = Local.get(THEME_KEY); return (t === "light" || t === "match") ? t : "dark"; }
+function applyTheme() {
+  var t = themePref(); document.documentElement.setAttribute("data-theme", t);
+  var dark = t === "dark" || (t === "match" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#18181a" : "#faf9f7");
+}
+applyTheme();
+if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) {} }
+
+var DEFAULT_TASKS = ["Brainstorming", "Concept design", "Research", "Revisions", "Client meeting", "Admin"];
+var FORGOTTEN_GAP_MS = 10 * 60 * 1000;
+
+var state = {};
+/* migration / defaults, applied after data loads from PocketBase */
+function blankBusiness() { return { active: 0, profiles: [ { name: "", mobile: "", email: "", abn: "", logo: "" }, { name: "", mobile: "", email: "", abn: "", logo: "" } ] }; }
+function blankPayment() { return { lead: "Please remit funds to:", accountName: "", bsb: "", accountNumber: "", note: "(Please use Invoice number with transaction)" }; }
+function applyMigrations() {
+if (!state.jobs) state.jobs = [];
+if (!state.tasks || !state.tasks.length) state.tasks = DEFAULT_TASKS.slice();
+if (!state.entries) state.entries = [];
+if (!state.settings) state.settings = { rounding: "off" };
+if (!state.settings.rounding) state.settings.rounding = "off";
+if (!state.seriesCollapsed) state.seriesCollapsed = {};
+if (state.timer === undefined) state.timer = null;
+state.jobs.forEach(function (j) {
+  if (j.client === undefined) j.client = "";
+  if (j.clientEmail === undefined) j.clientEmail = "";
+  if (j.clientId === undefined) j.clientId = null;
+  if (j.startDate === undefined) j.startDate = "";
+  if (j.notes === undefined) j.notes = "";
+  if (j.archived === undefined) j.archived = false;
+});
+state.entries.forEach(function (e) { if (e.status === undefined) e.status = e.invoiced ? "sent" : "unbilled"; });
+if (!state.invoices) state.invoices = [];
+state.invoices.forEach(function (iv) { (iv.lines || []).forEach(function (l) { if (l.trackedHours === undefined) l.trackedHours = l.hours; }); });
+/* no personal details live in the code: they come from your data (Settings), which syncs through your Google Sheet */
+if (!state.settings.business) state.settings.business = blankBusiness();
+if (!state.settings.payment) state.settings.payment = blankPayment();
+if (state.settings.dueDays === undefined) state.settings.dueDays = 30;
+if (state.settings.gst === undefined) state.settings.gst = false;
+if (!state.clients) { state.clients = []; buildClientsFromJobs(); }
+}
+
+/* ---------- module state ---------- */
+var view = "timer";
+var repRange = null, repQuick = "week", repFinYear = null;
+var repExpanded = {};
+var taskTypesOpen = false;
+var taskEditIndex = -1;
+var clientExpanded = {};
+var clientQuery = "";
+var undoStack = [], redoStack = [];
+var prefill = { code: "", task: "" };
+var pendingFocus = null;
+var quickList = [];
+var pickerResults = [];
+var pickerHighlight = -1;
+var pendingInvoice = null;
+var draftInvoice = null;
+var printName = "", baseTitle = (typeof document !== "undefined" && document.title) ? document.title : "Job Tracker";
+/* Set the browser tab title to the suggested PDF filename while a print preview is open,
+   so Save as PDF pre-fills it however the user prints (button, Ctrl+P, or menu). */
+function setPrintTitle() { document.title = printName || baseTitle; }
+function restoreTitle() { document.title = baseTitle; if (typeof updateTitle === "function") setTimeout(updateTitle, 0); }
+function safeFileName(s) { return String(s || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 150); }
+function fmtAbn(s) { var d = String(s || "").replace(/\D/g, ""); if (d.length === 11) return d.slice(0, 2) + " " + d.slice(2, 5) + " " + d.slice(5, 8) + " " + d.slice(8, 11); return String(s || "").trim(); }
+
+/* ---------- saving and syncing ----------
+   Everything is kept on this device (so the app opens instantly and works offline) and synced through
+   John's own Google Sheet and its Apps Script web app. Each record has an id and an "updated" time; the
+   newest change wins; deletes travel as hidden markers. This device remembers a fingerprint of every record
+   as last synced, so any change made here (or a removal) is noticed and sent. */
+var SYNC_KINDS = [["job", "jobs"], ["entry", "entries"], ["client", "clients"], ["invoice", "invoices"]];
+var SYNC = { busy: false, again: false, timer: null, last: 0, state: "idle", err: "" };
+var syncConf = null;
+(function () { var raw = Local.get(SYNC_KEY); if (raw) { try { syncConf = JSON.parse(raw); } catch (e) { syncConf = null; } } })();
+var SCRIPT_BASE = (location.hostname === "localhost" && Local.get("jobTracker.testBase")) || "https://script.google.com/macros/s/";
+
+function dbSnapshot() { return { jobs: state.jobs, entries: state.entries, clients: state.clients, invoices: state.invoices, settings: state.settings, tasks: state.tasks }; }
+var dbWarned = false;
+function persistDb() {
+  var ok = Local.set(DB_KEY, JSON.stringify(dbSnapshot()));
+  if (!ok && !dbWarned) { dbWarned = true; toast("This device could not save. Check it is not in private browsing."); }
+}
+function loadDb() {
+  var raw = Local.get(DB_KEY); if (!raw) return false;
+  try { var d = JSON.parse(raw); } catch (e) { return false; }
+  state.jobs = d.jobs || []; state.entries = d.entries || []; state.clients = d.clients || []; state.invoices = d.invoices || [];
+  state.settings = d.settings || {}; state.tasks = d.tasks || [];
+  return true;
+}
+function hasData() { return !!((state.jobs && state.jobs.length) || (state.entries && state.entries.length) || (state.clients && state.clients.length) || (state.invoices && state.invoices.length)); }
+function save() { state.lastActive = Date.now(); saveLocal(); persistDb(); scheduleSync(); updateStoreNote(); }
+function saveLocal() {
+  try { Local.set(LOCAL_KEY, JSON.stringify({ timer: state.timer, seriesCollapsed: state.seriesCollapsed, showPaidJobs: state.showPaidJobs, showPaidInvoices: state.showPaidInvoices, lastActive: state.lastActive })); } catch (e) {}
+}
+function loadLocalBits() {
+  var raw = Local.get(LOCAL_KEY);
+  if (raw) { try { var l = JSON.parse(raw); state.timer = l.timer || null; state.seriesCollapsed = l.seriesCollapsed || {}; state.showPaidJobs = !!l.showPaidJobs; state.showPaidInvoices = !!l.showPaidInvoices; state.lastActive = l.lastActive || 0; } catch (e) {} }
+}
+function saveSyncConf() { if (syncConf) Local.set(SYNC_KEY, JSON.stringify(syncConf)); else Local.del(SYNC_KEY); }
+
+function fp(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + "." + s.length; }
+function nowISO() { return new Date().toISOString(); }
+function laterThan(u) { var n = nowISO(); if (!u || n > u) return n; var t = Date.parse(u); return new Date((isNaN(t) ? Date.now() : t) + 1).toISOString(); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function cfgJson() { return JSON.stringify({ settings: state.settings, tasks: state.tasks }); }
+function randomKey() {
+  var a = new Uint8Array(24); crypto.getRandomValues(a);
+  return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function syncCodeOf(c) { var m = c.url.match(/\/s\/([A-Za-z0-9_-]+)\/exec$/); return m ? "JT~" + m[1] + "~" + c.key : c.url + "#k=" + c.key; }
+function parseSyncText(text) {
+  var t = String(text || "").replace(/\s+/g, "");
+  var m = t.match(/JT~([A-Za-z0-9_-]{10,}?)~([A-Za-z0-9_-]{32})/);
+  if (m) return { url: SCRIPT_BASE + m[1] + "/exec", key: m[2] };
+  if (/SL~|FT~/.test(t)) return { wrong: true };
+  m = t.match(/(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+|macros)\/s\/[A-Za-z0-9_-]+\/exec)(?:\?[^#]*?)?(?:#k=([A-Za-z0-9_-]{32}))?/);
+  if (!m && location.hostname === "localhost") m = t.match(/(http:\/\/localhost:\d+\/macros\/s\/[A-Za-z0-9_-]+\/exec)(?:#k=([A-Za-z0-9_-]{32}))?/);
+  return m ? { url: m[1], key: m[2] || null } : null;
+}
+function callSync(url, body, keepalive) {
+  var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 45000);
+  return fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect: "follow", credentials: "omit", signal: ctl.signal, keepalive: !!keepalive })
+    .then(function (r) { return r.text(); })
+    .then(function (txt) { try { var j = JSON.parse(txt); return (j && typeof j === "object") ? j : { ok: false, error: "notjson" }; } catch (e) { return { ok: false, error: "notjson" }; } },
+          function () { return { ok: false, error: navigator.onLine === false ? "offline" : "network" }; })
+    .then(function (x) { clearTimeout(t); return x; });
+}
+function syncErrorText(err) {
+  return ({
+    offline: "You're offline. Changes are kept here and sync when you're back online.",
+    network: "Couldn't reach Google just now. It will try again shortly.",
+    busy: "Google was busy. It will try again shortly.",
+    badkey: "This device's sync code no longer matches Google. On a device that is syncing, copy the sync code, then stop syncing here and connect again with it.",
+    unclaimed: "Sync was reset in Google. Stop syncing on this device, then connect again.",
+    notjson: "Google sent back a page instead of your data. In Apps Script, check Deploy > Manage deployments: Execute as Me, and Who has access Anyone."
+  })[err] || "Something went wrong talking to Google (" + err + "). It will try again shortly.";
+}
+function syncAgo(t) {
+  var s = (Date.now() - t) / 1000;
+  if (s < 45) return "just now";
+  if (s < 90) return "a minute ago";
+  if (s < 3600) return Math.round(s / 60) + " minutes ago";
+  if (s < 5400) return "an hour ago";
+  if (s < 86400) return Math.round(s / 3600) + " hours ago";
+  return "on " + fmtDate(t);
+}
+function scheduleSync(delay) {
+  if (!syncConf) return;
+  clearTimeout(SYNC.timer);
+  SYNC.timer = setTimeout(function () { syncNow(); }, delay == null ? 1500 : delay);
+}
+/* Everything changed here since the last sync, including removals. */
+function collectPush(c) {
+  var H = c.h || (c.h = {}), out = [], seen = {}, me = who();
+  SYNC_KINDS.forEach(function (kk) {
+    (state[kk[1]] || []).forEach(function (r) {
+      if (!r || r.id === undefined || r.id === null) return;
+      if (typeof r.id !== "string") r.id = String(r.id);
+      var k = kk[0] + ":" + r.id, prev = H[k]; seen[k] = 1;
+      if (prev && !prev.dead && prev.f === fp(JSON.stringify(r))) return;
+      if (r.addedBy === undefined) r.addedBy = prev ? "" : me;
+      if (!r.updated || (prev && r.updated <= (prev.u || ""))) r.updated = prev ? laterThan(prev.u) : nowISO();
+      out.push({ kind: kk[0], k: k, rec: clone(r) });
+    });
+  });
+  Object.keys(H).forEach(function (k) {
+    if (seen[k] || H[k].dead || k === "config:config") return;
+    var kind = k.slice(0, k.indexOf(":")), id = k.slice(kind.length + 1);
+    out.push({ kind: kind, k: k, del: true, rec: { id: id, deleted: true, updated: laterThan(H[k].u), deletedBy: me } });
+  });
+  var cj = cfgJson(), pc = H["config:config"];
+  if (!c.fresh && (!pc || pc.f !== fp(cj))) {
+    var u = laterThan(pc && pc.u);
+    out.push({ kind: "config", k: "config:config", cfg: cj, rec: { id: "config", settings: clone(state.settings), tasks: clone(state.tasks), updated: u } });
+  }
+  return out;
+}
+function pendingCount() {
+  if (!syncConf) return 0;
+  var H = syncConf.h || {}, n = 0, seen = {};
+  SYNC_KINDS.forEach(function (kk) { (state[kk[1]] || []).forEach(function (r) { var k = kk[0] + ":" + r.id; seen[k] = 1; var p = H[k]; if (!p || p.dead || p.f !== fp(JSON.stringify(r))) n++; }); });
+  Object.keys(H).forEach(function (k) { if (!seen[k] && !H[k].dead && k !== "config:config") n++; });
+  var pc = H["config:config"]; if (!syncConf.fresh && (!pc || pc.f !== fp(cfgJson()))) n++;
+  return n;
+}
+function syncState(st, err) { SYNC.state = st; SYNC.err = err || ""; updateStoreNote(); }
+function syncStatus() {
+  if (!syncConf) return ["off", "Not syncing. Data is kept on this device only"];
+  var st = SYNC.state;
+  if (st === "syncing") return ["busy", "Syncing..."];
+  if (st === "offline") return ["busy", syncConf.last ? "Offline. Last synced " + syncAgo(syncConf.last) : "Offline"];
+  if (st === "error") return ["err", "Sync problem: tap for details"];
+  if (syncConf.last) return ["ok", "Synced " + syncAgo(syncConf.last)];
+  return ["busy", "Waiting to sync"];
+}
+function safeRender() {
+  var ae = document.activeElement;
+  var busy = document.getElementById("modalRoot").innerHTML || document.getElementById("printRoot").innerHTML || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+  if (busy) { SYNC.pending = true; setTimeout(function () { if (SYNC.pending) safeRender(); }, 3000); return; }
+  SYNC.pending = false; render();
+}
+function syncNow(manual, hidden) {
+  var c = syncConf; if (!c) return Promise.resolve();
+  if (SYNC.busy) { SYNC.again = true; return Promise.resolve(); }
+  clearTimeout(SYNC.timer);
+  SYNC.busy = true; SYNC.last = Date.now();
+  if (!hidden) syncState("syncing");
+  var push = collectPush(c);
+  if (push.length) persistDb();   /* new "updated" times and names are kept even if the sync fails */
+  var body = { action: "sync", key: c.key, since: c.cursor || 0, records: push.map(function (p) { return { kind: p.kind, rec: p.rec }; }) };
+  return callSync(c.url, body, hidden && JSON.stringify(body).length < 60000).then(function (res) {
+    SYNC.busy = false;
+    if (syncConf !== c) return;
+    var changed = 0, H = c.h;
+    if (res.ok) {
+      push.forEach(function (p) {
+        if (p.kind === "config") { if (cfgJson() === p.cfg) H[p.k] = { f: fp(p.cfg), u: p.rec.updated }; return; }
+        var arr = state[SYNC_KINDS.filter(function (x) { return x[0] === p.kind; })[0][1]];
+        var r = arr.filter(function (x) { return x.id === p.rec.id; })[0];
+        if (p.del) { if (!r) H[p.k] = { dead: 1, u: p.rec.updated }; return; }
+        if (r && JSON.stringify(r) === JSON.stringify(p.rec)) H[p.k] = { f: fp(JSON.stringify(r)), u: r.updated };
+      });
+      (Array.isArray(res.records) ? res.records : []).forEach(function (x) {
+        if (!x || !x.rec || typeof x.rec.id !== "string") return;
+        var k = x.kind + ":" + x.rec.id, up = x.rec.updated || "";
+        if (x.kind === "config") {
+          var pc = H[k];
+          if (pc && up <= (pc.u || "") && pc.f === fp(cfgJson())) return;
+          if (pc && up < (pc.u || "")) return;
+          state.settings = x.rec.settings || state.settings; state.tasks = (x.rec.tasks && x.rec.tasks.length) ? x.rec.tasks : state.tasks;
+          applyMigrations(); H[k] = { f: fp(cfgJson()), u: up }; changed++; return;
+        }
+        var kk = SYNC_KINDS.filter(function (y) { return y[0] === x.kind; })[0]; if (!kk) return;
+        var list = state[kk[1]], i = -1;
+        for (var j = 0; j < list.length; j++) if (list[j].id === x.rec.id) { i = j; break; }
+        if (x.rec.deleted) {
+          if (i >= 0 && up < (list[i].updated || "")) return;
+          if (i >= 0) { list.splice(i, 1); changed++; }
+          H[k] = { dead: 1, u: up }; return;
+        }
+        if (i < 0) list.push(x.rec);
+        else if (up > (list[i].updated || "")) list[i] = x.rec;
+        else if (up < (list[i].updated || "")) return;
+        else if (JSON.stringify(list[i]) !== JSON.stringify(x.rec)) list[i] = x.rec;
+        else { H[k] = { f: fp(JSON.stringify(x.rec)), u: up }; return; }
+        H[k] = { f: fp(JSON.stringify(x.rec)), u: up }; changed++;
+      });
+      c.cursor = Number(res.cursor) || c.cursor; c.last = Date.now(); c.fresh = false;
+      if (changed) { applyMigrations(); undoStack = []; redoStack = []; }
+      persistDb(); saveSyncConf();
+      syncState("ok");
+      if (changed) safeRender();
+      if (manual) toast(changed ? "Synced. " + changed + " change" + (changed === 1 ? "" : "s") + " brought in." : "Synced. Everything is up to date.");
+    } else {
+      saveSyncConf();
+      syncState(res.error === "offline" || res.error === "network" ? "offline" : "error", res.error);
+      if (manual) toast(syncErrorText(res.error));
+    }
+    if (SYNC.again || (res.ok && pendingCount())) { SYNC.again = false; scheduleSync(400); }
+  });
+}
+function connectSync(text, name) {
+  var p = parseSyncText(text);
+  if (p && p.wrong) return Promise.resolve("That is the sync code for a different app (Shopping List or Fitness Tracker). The Job Tracker has its own Google Sheet; its code starts with JT~.");
+  if (!p) return Promise.resolve(/\/dev\b/.test(text || "") ? "That is the test link. In Apps Script use Deploy > Manage deployments and copy the Web app link that ends in /exec." : "That doesn't look like a sync code. Paste the code from a device that is already syncing (it starts with JT~), or for the very first device the Google Web app link ending in /exec.");
+  var key = p.key || randomKey();
+  return callSync(p.url, { action: "claim", key: key }).then(function (res) {
+    if (!res.ok) {
+      if (res.error === "badkey" && !p.key) return "This Google link was already used by the first device, so this one needs the sync code instead. On a device that is syncing, open the sync settings and press Copy sync code (it starts with JT~), then paste that here.";
+      if (res.error === "badkey") return "That sync code doesn't match Google any more. Copy a fresh one on a device that is syncing.";
+      if (res.error === "network" || res.error === "offline") return "Google didn't answer. Check you're online, and in Apps Script check Deploy > Manage deployments: Execute as Me, and Who has access Anyone (not Anyone with a Google account).";
+      return syncErrorText(res.error);
+    }
+    if (res.app !== "job-tracker") return "That link belongs to a different script (perhaps the Shopping List's or Fitness Tracker's). Use the Web app link from the Job Tracker's own Google Sheet.";
+    if (name) Local.set(WHO_KEY, name);
+    /* a device joining with nothing of its own must take the settings from the sheet, never send its blank ones */
+    syncConf = { url: p.url, key: key, cursor: 0, last: 0, h: {}, sheet: res.sheet || "", fresh: !hasData() };
+    saveSyncConf();
+    return syncNow().then(function () { return ""; });
+  });
+}
+function stopSync() { syncConf = null; saveSyncConf(); syncState("idle"); }
+function copyText(text, done) {
+  function fallback() {
+    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(done); } catch (e2) { toast("Could not copy. Select the code and copy it."); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(done); }, fallback); else fallback();
+}
+window.addEventListener("online", function () { scheduleSync(300); });
+window.addEventListener("offline", function () { if (syncConf) syncState("offline", "offline"); });
+document.addEventListener("visibilitychange", function () {
+  if (!syncConf) return;
+  if (document.visibilityState === "visible") scheduleSync(200);
+  else if (!SYNC.busy && pendingCount()) syncNow(false, true);
+});
+setInterval(function () {
+  if (!syncConf) return;
+  if (document.visibilityState === "visible" && Date.now() - SYNC.last > 25000) syncNow();
+  else updateStoreNote();
+}, 30000);
+
+/* ---------- start up ---------- */
+function updateStoreNote() {
+  var st = syncStatus();
+  var note = document.getElementById("storeNote");
+  if (note) {
+    var extra = "";
+    if (state.timer && state.timer.running) extra = " &middot; Timer running and saved. Safe to close.";
+    note.innerHTML = '<button class="sync-line ' + st[0] + '" data-action="sync-now" title="' + esc(SYNC.state === "error" ? syncErrorText(SYNC.err) : "Sync now") + '"><span class="d"></span>' + esc(st[1]) + "</button>" + (st[0] === "ok" || st[0] === "busy" ? '<span class="store-ok">' + extra + "</span>" : "");
+  }
+  var pill = document.getElementById("syncPill");
+  if (pill) { pill.className = "sync-pill " + st[0]; pill.innerHTML = '<span class="d"></span>' + esc(st[0] === "ok" ? "Synced" : st[0] === "off" ? "Not syncing" : st[0] === "err" ? "Sync problem" : SYNC.state === "offline" ? "Offline" : "Syncing"); }
+  var line = document.getElementById("syncLine"); if (line) line.innerHTML = syncLineInner();
+}
+function syncLineInner() {
+  var st = syncStatus();
+  var more = SYNC.state === "error" ? syncErrorText(SYNC.err) : st[0] === "ok" ? "all changes are saved to your Google Sheet" : "";
+  return '<span class="sync-line ' + st[0] + '"><span class="d"></span><b>' + esc(st[1]) + "</b></span>" + (more ? ' <span style="color:var(--faint);font-size:13px">&middot; ' + esc(more) + "</span>" : "");
+}
+function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }
+function bootApp() {
+  loadLocalBits();
+  var had = loadDb();
+  applyMigrations();
+  var sp = document.getElementById("splash"); if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+  render();
+  if (!had && !syncConf) welcomeModal();
+  else if (state.timer && state.timer.running && state.lastActive && (Date.now() - state.lastActive) > FORGOTTEN_GAP_MS) forgottenTimerModal();
+  if (state.timer && state.timer.running) startTick();
+  if (syncConf) syncNow();
+  if ("serviceWorker" in navigator && location.protocol === "https:") { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* ---------- undo / redo ---------- */
+function pushUndo() { undoStack.push(JSON.stringify(stateForHistory())); if (undoStack.length > 50) undoStack.shift(); redoStack = []; }
+function stateForHistory() { return { jobs: state.jobs, tasks: state.tasks, entries: state.entries, settings: state.settings, invoices: state.invoices, clients: state.clients }; }
+function applyHistoryState(json) {
+  try { var h = JSON.parse(json); } catch (e) { return; }
+  state.jobs = h.jobs || []; state.tasks = (h.tasks && h.tasks.length) ? h.tasks : DEFAULT_TASKS.slice();
+  state.entries = h.entries || []; state.settings = h.settings || { rounding: "off" }; state.invoices = h.invoices || []; state.clients = h.clients || [];
+  save(); closeModal(); render();
+}
+function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(stateForHistory())); applyHistoryState(undoStack.pop()); toast("Change undone"); }
+function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(stateForHistory())); applyHistoryState(redoStack.pop()); toast("Change redone"); }
+function updateUndoButton() {
+  var u = document.getElementById("undoBtn"); if (u) u.disabled = undoStack.length === 0;
+  var r = document.getElementById("redoBtn"); if (r) r.disabled = redoStack.length === 0;
+}
+
+/* ---------- helpers ---------- */
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return pad(h) + ":" + pad(m) + ":" + pad(s); }
+function fmtDur(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); if (h && m) return h + "h " + m + "m"; if (h) return h + "h"; return m + "m"; }
+function fmtTimeOfDay(ms) { var d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function fmtDateShort(ms) { var d = new Date(ms); return DAYS[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()]; }
+function fmtDate(ms) { var d = new Date(ms); return d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear(); }
+function dayKey(ms) { var d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function todayKey() { return dayKey(Date.now()); }
+function roundD(n) { return Math.round((n || 0)); }
+function money(n) { if (!n && n !== 0) return ""; return "$" + roundD(n).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+function esc(str) { return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function noteInline(t) { return esc(t).replace(/\r?\n+/g, " &middot; "); }
+function seriesOf(code) { return (code || "").slice(0, 3).toUpperCase(); }
+function findJob(code) { code = (code || "").trim().toLowerCase(); for (var i = 0; i < state.jobs.length; i++) { if (state.jobs[i].code.toLowerCase() === code) return state.jobs[i]; } return null; }
+function jobById(id) { return state.jobs.filter(function (j) { return j.id === id; })[0]; }
+function activeJobs() { return state.jobs.filter(function (j) { return !j.archived; }); }
+function rateOf(code) { var j = findJob(code); return j && j.rate ? j.rate : 0; }
+function entryRate(e) { return (e.rate !== undefined && e.rate !== null && e.rate !== "") ? e.rate : rateOf(e.code); }
+function clientOf(code) { var j = findJob(code); return j ? (j.client || "") : ""; }
+function clientById(id) { return id ? (state.clients.filter(function (c) { return c.id === id; })[0] || null) : null; }
+function clientForJob(job) { return job ? clientById(job.clientId) : null; }
+function findClientByName(name) { var n = (name || "").trim().toLowerCase(); if (!n) return null; return state.clients.filter(function (c) { return (c.company || "").toLowerCase() === n; })[0] || null; }
+function jobsForClient(id) { return state.jobs.filter(function (j) { return j.clientId === id; }); }
+function buildClientsFromJobs() {
+  var byName = {};
+  state.jobs.forEach(function (j) {
+    var nm = (j.client || "").trim();
+    if (!nm) { j.clientId = null; return; }
+    var key = nm.toLowerCase();
+    if (!byName[key]) { byName[key] = { id: uid(), company: nm, contact: "", email: (j.clientEmail || "").trim(), phone: "", address: "", notes: "" }; state.clients.push(byName[key]); }
+    else if (!byName[key].email && (j.clientEmail || "").trim()) byName[key].email = j.clientEmail.trim();
+    j.clientId = byName[key].id;
+    j.client = byName[key].company;
+  });
+}
+function linkOrCreateClient(name, email) {
+  var nm = (name || "").trim();
+  if (!nm) return null;
+  var existing = findClientByName(nm);
+  if (existing) { if (!existing.email && (email || "").trim()) existing.email = email.trim(); return existing; }
+  var c = { id: uid(), company: nm, contact: "", email: (email || "").trim(), phone: "", address: "", notes: "" };
+  state.clients.push(c);
+  return c;
+}
+function descOf(code) { var j = findJob(code); return j ? (j.description || "") : ""; }
+/* A job's display stack: description is the primary (bold) line, client the secondary (faint) line.
+   Falls back to the client as primary when there is no description, so a row is never blank on top. */
+function jobPrimarySub(desc, client) {
+  desc = (desc || "").trim(); client = (client || "").trim();
+  if (desc) return { primary: esc(desc), sub: client ? esc(client) : "" };
+  if (client) return { primary: esc(client), sub: "" };
+  return { primary: '<span style="color:var(--faint)">No client</span>', sub: "" };
+}
+function notesOf(code) { var j = findJob(code); return j ? (j.notes || "") : ""; }
+function statusOf(e) { return e.status || (e.invoiced ? "sent" : "unbilled"); }
+function clientList() {
+  var seen = {}, out = [];
+  state.clients.forEach(function (c) { var nm = (c.company || "").trim(); if (nm && !seen[nm.toLowerCase()]) { seen[nm.toLowerCase()] = 1; out.push(nm); } });
+  state.jobs.forEach(function (j) { var c = (j.client || "").trim(); if (c && !seen[c.toLowerCase()]) { seen[c.toLowerCase()] = 1; out.push(c); } });
+  return out.sort(function (a, b) { return a.localeCompare(b); });
+}
+function jobPayState(entries, code) {
+  var bill = entries.filter(function (e) { return e.code === code && e.duration > 0 && entryRate(e) > 0; });
+  if (!bill.length) return "none";
+  if (bill.every(function (e) { return statusOf(e) === "paid"; })) return "paid";
+  if (bill.every(function (e) { var s = statusOf(e); return s === "paid" || s === "sent"; })) return "sent";
+  return "open";
+}
+/* A job counts as fully paid (completed) when all of its tracked, billable time, across all
+   dates, is paid. New unpaid time on the same code flips it back to active automatically. */
+function jobFullyPaid(code) { return jobPayState(state.entries, code) === "paid"; }
+/* Australian financial year: 1 Jul to 30 Jun. finYearOf returns the start (July) year. */
+function finYearOf(ms) { var d = new Date(ms); return (d.getMonth() >= 6) ? d.getFullYear() : d.getFullYear() - 1; }
+function finYearLabel(y) { return "FY " + y + "-" + ("0" + ((y + 1) % 100)).slice(-2); }
+/* When an invoice's money was received: the latest paid stamp on its entries, falling back
+   to the issued date for invoices paid before paid dates were recorded. */
+function invoiceReceivedDate(inv) {
+  var idset = {}; (inv.entryIds || []).forEach(function (x) { idset[x] = 1; });
+  var mx = 0; state.entries.forEach(function (e) { if (idset[e.id] && e.paidAt && e.paidAt > mx) mx = e.paidAt; });
+  return mx || inv.issuedDate;
+}
+
+function roundSeconds(sec) {
+  var mode = state.settings.rounding, block = 900;
+  if (mode === "up15") return Math.ceil(sec / block) * block;
+  if (mode === "nearest15") return Math.round(sec / block) * block;
+  return sec;
+}
+function billHours(sec) { return roundSeconds(sec) / 3600; }
+
+function parseDuration(str) {
+  str = (str || "").trim().toLowerCase();
+  if (!str) return null;
+  var colon = str.match(/^(\d+):([0-5]?\d)$/);
+  if (colon) return parseInt(colon[1], 10) * 3600 + parseInt(colon[2], 10) * 60;
+  var total = 0, matched = false;
+  var h = str.match(/(\d+(?:\.\d+)?)\s*h/); if (h) { total += parseFloat(h[1]) * 3600; matched = true; }
+  var m = str.match(/(\d+(?:\.\d+)?)\s*m/); if (m) { total += parseFloat(m[1]) * 60; matched = true; }
+  if (!matched) { var n = parseFloat(str); if (!isNaN(n)) { total = n * 60; matched = true; } }
+  return matched && total > 0 ? Math.round(total) : null;
+}
+
+/* ---------- timer ---------- */
+function timerElapsed() {
+  if (!state.timer) return 0;
+  var acc = state.timer.accumulated || 0;
+  if (state.timer.running && state.timer.lastStart) acc += (Date.now() - state.timer.lastStart) / 1000;
+  return acc;
+}
+function startTimer(code, task, notes) {
+  state.timer = { code: code, task: task, notes: notes || "", startedAt: Date.now(), accumulated: 0, running: true, lastStart: Date.now() };
+  prefill = { code: "", task: "" };
+  save(); render(); startTick();
+}
+function pauseTimer() { if (!state.timer || !state.timer.running) return; state.timer.accumulated = timerElapsed(); state.timer.running = false; state.timer.lastStart = null; save(); render(); }
+function resumeTimer() { if (!state.timer || state.timer.running) return; state.timer.running = true; state.timer.lastStart = Date.now(); save(); render(); startTick(); }
+function logTimer(endAt) {
+  var dur = (state.timer.accumulated || 0) + (state.timer.running && state.timer.lastStart ? (endAt - state.timer.lastStart) / 1000 : 0);
+  if (dur >= 1) state.entries.push({ id: uid(), code: state.timer.code, task: state.timer.task, notes: state.timer.notes, start: state.timer.startedAt, end: endAt, duration: Math.round(dur), status: "unbilled" });
+}
+function stopTimer() { if (!state.timer) return; logTimer(Date.now()); state.timer = null; save(); render(); }
+function switchTimer() {
+  if (!state.timer) return;
+  var code = state.timer.code;
+  logTimer(Date.now());
+  state.timer = null;
+  prefill = { code: code, task: "" };
+  pendingFocus = "task";
+  save(); render();
+}
+var tickHandle = null, tickCount = 0;
+function startTick() {
+  if (tickHandle) return;
+  tickHandle = setInterval(function () {
+    if (!state.timer || !state.timer.running) { clearInterval(tickHandle); tickHandle = null; return; }
+    var el = document.getElementById("clock"); if (el) el.textContent = fmtClock(timerElapsed());
+    var tt = document.getElementById("stat-today"); if (tt) tt.textContent = fmtDur(todayTotal());
+    if (tickCount % 2 === 0) updateTitle();
+    tickCount++;
+    if (tickCount % 20 === 0) save();
+  }, 500);
+}
+
+/* ---------- totals ---------- */
+function todayTotal() { var tk = todayKey(), sum = 0; state.entries.forEach(function (e) { if (dayKey(e.start) === tk) sum += e.duration; }); if (state.timer && dayKey(state.timer.startedAt) === tk) sum += timerElapsed(); return sum; }
+function weekTotal() { var now = new Date(); var dow = (now.getDay() + 6) % 7; var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow).getTime(); var sum = 0; state.entries.forEach(function (e) { if (e.start >= monday) sum += e.duration; }); if (state.timer && state.timer.startedAt >= monday) sum += timerElapsed(); return sum; }
+function entriesToday() { var tk = todayKey(); return state.entries.filter(function (e) { return dayKey(e.start) === tk; }).sort(function (a, b) { return b.start - a.start; }); }
+function recentCombos(limit) {
+  var seen = {}, out = [], sorted = state.entries.slice().sort(function (a, b) { return b.start - a.start; });
+  for (var i = 0; i < sorted.length && out.length < limit; i++) {
+    var k = sorted[i].code + "||" + sorted[i].task;
+    if (!seen[k]) { seen[k] = 1; out.push({ code: sorted[i].code, task: sorted[i].task }); }
+  }
+  return out;
+}
+
+/* ---------- toast ---------- */
+var toastTimer = null;
+function toast(msg) { var el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200); }
+
+/* ---------- icons ---------- */
+function iconPlay() { return '<svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>'; }
+function iconPause() { return '<svg class="icon" viewBox="0 0 24 24"><rect x="7" y="5" width="3" height="14"></rect><rect x="14" y="5" width="3" height="14"></rect></svg>'; }
+function iconStop() { return '<svg class="icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"></rect></svg>'; }
+function iconSwitch() { return '<svg class="icon" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>'; }
+function iconPlus() { return '<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'; }
+function iconEdit() { return '<svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>'; }
+function iconTrash() { return '<svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>'; }
+function iconArchive() { return '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4"></rect><path d="M5 8v12h14V8"></path><line x1="10" y1="12" x2="14" y2="12"></line></svg>'; }
+function iconRestore() { return '<svg class="icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"></path></svg>'; }
+function iconDownload() { return '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'; }
+function iconUpload() { return '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>'; }
+function iconChevron() { return '<svg class="icon" viewBox="0 0 24 24" style="width:15px;height:15px"><polyline points="9 6 15 12 9 18"></polyline></svg>'; }
+function iconCollapseAll() { return '<svg class="icon" viewBox="0 0 24 24"><polyline points="18 11 12 5 6 11"></polyline><polyline points="18 19 12 13 6 19"></polyline></svg>'; }
+function iconExpandAll() { return '<svg class="icon" viewBox="0 0 24 24"><polyline points="6 13 12 19 18 13"></polyline><polyline points="6 5 12 11 18 5"></polyline></svg>'; }
+function iconArrowUp() { return '<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>'; }
+function iconArrowDown() { return '<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="18 13 12 19 6 13"></polyline></svg>'; }
+function iconCheck() { return '<svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
+function iconReceipt() { return '<svg class="icon" viewBox="0 0 24 24"><path d="M5 3v18l2-1 2 1 2-1 2 1 2-1 2 1V3l-2 1-2-1-2 1-2-1-2 1-2-1z"></path><line x1="9" y1="8" x2="15" y2="8"></line><line x1="9" y1="12" x2="15" y2="12"></line></svg>'; }
+function iconPrinter() { return '<svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>'; }
+function iconInvoice() { return '<svg class="icon" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"></path><polyline points="15 2 15 7 20 7"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line></svg>'; }
+function iconBan() { return '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="5" y1="5" x2="19" y2="19"></line></svg>'; }
+
+/* ---------- small builders ---------- */
+function statBox(label, val) { return '<div class="stat"><div class="label">' + label + '</div><div class="val">' + val + "</div></div>"; }
+function btn(action, text, cls, ic) { return '<button class="btn ' + (cls || "") + '" data-action="' + action + '">' + (ic || "") + (text ? "<span>" + text + "</span>" : "") + "</button>"; }
+function iconBtn(action, id, ic, label) { return '<button class="btn ghost" data-action="' + action + '" data-id="' + id + '" aria-label="' + label + '" title="' + label + '">' + ic + "</button>"; }
+function repBtn(which, text) { return '<button class="btn small ' + (repQuick === which ? "active" : "") + '" data-action="rep-range" data-id="' + which + '">' + text + "</button>"; }
+
+/* ---------- render: timer view ---------- */
+function viewTimer() {
+  var html = "";
+  html += '<div class="totals">'
+    + statBox("Today", '<span id="stat-today">' + fmtDur(todayTotal()) + "</span>")
+    + statBox("This week", fmtDur(weekTotal()))
+    + statBox("Entries today", entriesToday().length) + "</div>";
+
+  var tcls = state.timer ? (" has-timer" + (state.timer.running ? " running" : " paused")) : "";
+  html += '<div class="card timer-card' + tcls + '">';
+  if (state.timer) {
+    var t = state.timer, running = t.running, cl = clientOf(t.code), dsc = descOf(t.code);
+    var tag = '<span class="run-tag' + (running ? "" : " paused") + '"><i></i>' + (running ? "Running" : "Paused") + "</span>";
+    if (isPhone()) {
+      html += tag + '<div class="clock" id="clock">' + fmtClock(timerElapsed()) + "</div>"
+        + '<div class="pt-job">' + esc(dsc || t.code) + "</div>"
+        + '<div class="pt-sub">' + [cl ? esc(cl) : "", esc(t.task), dsc ? esc(t.code) : ""].filter(Boolean).join(" &middot; ") + " &middot; started " + fmtTimeOfDay(t.startedAt) + "</div>"
+        + (t.notes ? '<div class="pt-sub">' + esc(t.notes) + "</div>" : "");
+      html += '<div class="timer-row" style="margin-top:12px"><div class="btns">';
+    } else {
+      html += '<div class="running-meta">' + tag + "<strong>" + esc(dsc || t.code) + "</strong>" + (dsc ? " &middot; " + esc(t.code) : "") + (cl ? " &middot; " + esc(cl) : "") + " &middot; " + esc(t.task)
+        + (t.notes ? " &middot; " + esc(t.notes) : "") + " &middot; started " + fmtTimeOfDay(t.startedAt) + "</div>";
+      html += '<div class="timer-row"><div class="clock" id="clock">' + fmtClock(timerElapsed()) + '</div><div class="btns">';
+    }
+    if (running) html += btn("pause", "Pause", "ghost", iconPause()); else html += btn("resume", "Resume", "", iconPlay());
+    html += btn("switch", "Switch", "", iconSwitch());
+    html += btn("stop", "Stop and log", "primary", iconStop());
+    html += "</div></div>";
+  } else {
+    quickList = recentCombos(3);
+    if (quickList.length) {
+      html += '<div class="quick-row"><span class="quick-label">Quick start</span>';
+      quickList.forEach(function (q, i) {
+        var qd = descOf(q.code); html += '<button class="btn small" data-action="quick-start" data-id="' + i + '">' + iconPlay() + "<span>" + (qd ? esc(qd) + ' <span style="color:var(--faint)">&middot; ' + esc(q.code) + "</span>" : esc(q.code)) + " &middot; " + esc(q.task) + "</span></button>";
+      });
+      html += "</div>";
+    }
+    var taskOpts = state.tasks.map(function (tk) { return '<option' + (prefill.task === tk ? " selected" : "") + ">" + esc(tk) + "</option>"; }).join("");
+    html += '<div class="field-row">';
+    html += '<div><label class="lbl">Job code</label><div class="combo" id="jobCombo"><input type="text" id="jobInput" placeholder="Type code or client" autocomplete="off" value="' + esc(prefill.code) + '"><div class="combo-panel hide" id="jobPanel"></div></div></div>';
+    html += '<div><label class="lbl">Task</label><select id="taskInput">' + taskOpts + "</select></div>";
+    html += "</div>";
+    html += '<div style="margin-bottom:14px"><label class="lbl">Notes (optional)</label><input type="text" id="notesInput" placeholder="What are you working on?"></div>';
+    html += '<div class="timer-row"><div class="clock">00:00:00</div><div class="btns">' + btn("start", "Start", "primary", iconPlay()) + "</div></div>";
+    prefill = { code: "", task: "" };
+  }
+  html += "</div>";
+
+  var today = entriesToday();
+  html += '<p class="section-label">Today</p>';
+  if (!today.length) html += '<div class="empty">No entries yet today. Pick a job and press start.</div>';
+  else { html += '<div class="list">'; today.forEach(function (e) { html += entryRow(e); }); html += "</div>"; }
+  html += '<div style="margin-top:14px">' + btn("manual", "Add entry manually", "small", iconPlus()) + "</div>";
+  return html;
+}
+
+function entryRow(e) {
+  return '<div class="entry"><span class="badge">' + esc(e.code) + "</span>"
+    + '<div class="body"><div class="t">' + esc(e.task) + "</div>"
+    + '<div class="sub">' + fmtTimeOfDay(e.start) + " to " + fmtTimeOfDay(e.end) + (e.notes ? " &middot; " + noteInline(e.notes) : "") + addedByHtml(e) + "</div></div>"
+    + '<span class="dur">' + fmtDur(e.duration) + "</span>"
+    + '<div class="icons">' + iconBtn("edit-entry", e.id, iconEdit(), "Edit entry") + iconBtn("del-entry", e.id, iconTrash(), "Delete entry") + "</div></div>";
+}
+
+/* ---------- job picker (type to filter) ---------- */
+function jobMatches(j, q) {
+  if (!q) return true;
+  q = q.toLowerCase();
+  return j.code.toLowerCase().indexOf(q) !== -1 || seriesOf(j.code).toLowerCase().indexOf(q) !== -1
+    || (j.client || "").toLowerCase().indexOf(q) !== -1 || (j.description || "").toLowerCase().indexOf(q) !== -1;
+}
+function renderJobPanel(query) {
+  var panel = document.getElementById("jobPanel"); if (!panel) return;
+  var matches = activeJobs().filter(function (j) { return jobMatches(j, query); });
+  var groups = {};
+  matches.forEach(function (j) { var s = seriesOf(j.code); (groups[s] = groups[s] || []).push(j); });
+  pickerResults = []; pickerHighlight = -1;
+  var html = "";
+  var keys = Object.keys(groups).sort();
+  if (!keys.length) { html = '<div class="combo-empty">No match. Press start to create this code.</div>'; panel.innerHTML = html; return; }
+  keys.forEach(function (s) {
+    html += '<div class="combo-series">' + esc(s) + "</div>";
+    groups[s].sort(function (a, b) { return a.code.localeCompare(b.code); }).forEach(function (j) {
+      var idx = pickerResults.length; pickerResults.push(j.code);
+      var ps = jobPrimarySub(j.description, j.client);
+      html += '<div class="combo-item" data-pick="' + esc(j.code) + '" data-idx="' + idx + '">'
+        + '<span class="c">' + esc(j.code) + "</span>"
+        + '<span class="cl">' + ps.primary + "</span>"
+        + (ps.sub ? '<span class="ds">' + ps.sub + "</span>" : "") + "</div>";
+    });
+  });
+  panel.innerHTML = html;
+}
+function showPanel() { var p = document.getElementById("jobPanel"); if (p) { renderJobPanel(document.getElementById("jobInput").value); p.classList.remove("hide"); } }
+function hidePanel() { var p = document.getElementById("jobPanel"); if (p) p.classList.add("hide"); }
+function setHighlight(i) {
+  var items = document.querySelectorAll("#jobPanel .combo-item");
+  if (!items.length) return;
+  if (i < 0) i = items.length - 1; if (i >= items.length) i = 0;
+  pickerHighlight = i;
+  items.forEach(function (el, n) { el.classList.toggle("hl", n === i); });
+  items[i].scrollIntoView({ block: "nearest" });
+}
+function initJobPicker() {
+  var input = document.getElementById("jobInput"); if (!input) return;
+  input.addEventListener("focus", showPanel);
+  input.addEventListener("input", function () { showPanel(); });
+  input.addEventListener("keydown", function (ev) {
+    var p = document.getElementById("jobPanel");
+    if (ev.key === "ArrowDown") { ev.preventDefault(); if (p && p.classList.contains("hide")) showPanel(); setHighlight(pickerHighlight + 1); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); setHighlight(pickerHighlight - 1); }
+    else if (ev.key === "Enter") { if (pickerHighlight >= 0 && pickerResults[pickerHighlight]) { ev.preventDefault(); input.value = pickerResults[pickerHighlight]; hidePanel(); } }
+    else if (ev.key === "Escape") { hidePanel(); }
+  });
+  if (pendingFocus === "task") { var ts = document.getElementById("taskInput"); if (ts) ts.focus(); pendingFocus = null; }
+}
+
+/* ---------- render: jobs view ---------- */
+function viewJobs() {
+  var html = "";
+  if (isPhone() && !addJobOpen) html += '<div class="reg-head"><p class="section-label" style="margin:0">Jobs</p>' + btn("toggle-add-job", "Add job", "small primary", iconPlus()) + "</div>";
+  else {
+  html += '<div class="add-form"><p class="section-label">Add a job code</p><div class="add-grid">';
+  html += '<div><label class="lbl">Code</label><input type="text" id="newCode" placeholder="CJC-001" autocomplete="off"></div>';
+  html += '<div><label class="lbl">Client</label><input type="text" id="newClient" placeholder="Client name" list="clientList" autocomplete="off"></div>';
+  html += '<div class="full"><label class="lbl">Description</label><input type="text" id="newDesc" placeholder="Project or work"></div>';
+  html += '<div class="full"><label class="lbl">Client email (optional, used when this is a new client)</label><input type="email" id="newEmail" placeholder="client@example.com" autocomplete="off"></div>';
+  html += '<div><label class="lbl">Rate /hr</label><input type="number" id="newRate" placeholder="110" min="0" step="1"></div>';
+  html += '<div><label class="lbl">Start date</label><input type="date" id="newStart"></div>';
+  html += '<div class="full"><label class="lbl">Notes (optional, appears on the printable summary)</label><textarea id="newNotes" rows="2" placeholder="Context for invoicing, scope, agreed terms"></textarea></div>';
+  html += '<div class="full">' + btn("add-job", "Add job", "primary", iconPlus()) + "</div>";
+  html += '<datalist id="clientList">' + clientList().map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join("") + "</datalist>";
+  html += "</div></div>";
+  }
+
+  var act = activeJobs();
+  var paidCount = act.filter(function (j) { return jobFullyPaid(j.code); }).length;
+  var shown = state.showPaidJobs ? act : act.filter(function (j) { return !jobFullyPaid(j.code); });
+  html += '<div class="block">';
+  if (!act.length) {
+    html += '<p class="section-label">Job register</p><div class="empty">No jobs yet. Add one above, or type a new code on the timer.</div>';
+  } else {
+    var groups = {};
+    shown.forEach(function (j) { var s = seriesOf(j.code); (groups[s] = groups[s] || []).push(j); });
+    var seriesKeys = Object.keys(groups).sort();
+    var allCollapsed = seriesKeys.length && seriesKeys.every(function (s) { return state.seriesCollapsed[s]; });
+    var paidToggle = paidCount ? '<button class="btn ghost small" data-action="toggle-show-paid">' + (state.showPaidJobs ? "Hide paid" : "Show paid (" + paidCount + ")") + "</button>" : "";
+    html += '<div class="reg-head"><p class="section-label" style="margin:0">Job register</p><div class="reg-head-actions">'
+      + paidToggle
+      + (seriesKeys.length ? '<button class="btn ghost small" data-action="toggle-all-series">' + (allCollapsed ? iconExpandAll() : iconCollapseAll()) + "<span>" + (allCollapsed ? "Expand all" : "Collapse all") + "</span></button>" : "")
+      + "</div></div>";
+    if (!seriesKeys.length) {
+      html += '<div class="empty">Every job here is fully paid and hidden. Use "Show paid" above to see them.</div>';
+    } else {
+      seriesKeys.forEach(function (s) {
+        var open = !state.seriesCollapsed[s];
+        var jobs = groups[s].sort(function (a, b) { return a.code.localeCompare(b.code); });
+        html += '<div class="series-head" data-action="toggle-series" data-id="' + esc(s) + '" role="button" tabindex="0">'
+          + '<span class="chev ' + (open ? "open" : "") + '">' + iconChevron() + "</span>"
+          + '<span class="series-name">' + esc(s) + '</span><span class="series-count">' + jobs.length + (jobs.length === 1 ? " job" : " jobs") + "</span></div>";
+        if (open) {
+          html += '<div class="list" style="margin:2px 0 14px">';
+          jobs.forEach(function (j) {
+            var ps = jobPrimarySub(j.description, j.client);
+            html += '<div class="entry"><span class="badge">' + esc(j.code) + "</span>"
+              + '<div class="body"><div class="t">' + ps.primary + "</div>"
+              + ((ps.sub || addedByHtml(j)) ? '<div class="sub">' + ps.sub + addedByHtml(j) + "</div>" : "") + "</div>"
+              + (state.showPaidJobs && jobFullyPaid(j.code) ? '<span class="job-paid-tag">Paid</span>' : "")
+              + (j.startDate ? '<span class="meta-date">Started ' + esc(fmtDate(new Date(j.startDate).getTime())) + "</span>" : "")
+              + (j.rate ? '<span class="rate-cell">' + money(j.rate) + "/hr</span>" : "")
+              + '<div class="icons">' + iconBtn("edit-job", j.id, iconEdit(), "Edit job") + iconBtn("archive-job", j.id, iconArchive(), "Archive job") + iconBtn("del-job", j.id, iconTrash(), "Delete job") + "</div></div>";
+          });
+          html += "</div>";
+        }
+      });
+    }
+  }
+  html += "</div>";
+
+  var arch = state.jobs.filter(function (j) { return j.archived; });
+  if (arch.length) {
+    html += '<div class="block"><p class="section-label">Archived</p><div class="list">';
+    arch.forEach(function (j) {
+      var ps = jobPrimarySub(j.description, j.client);
+      html += '<div class="entry muted"><span class="badge gray">' + esc(j.code) + "</span>"
+        + '<div class="body"><div class="t" style="color:var(--muted)">' + ps.primary + (ps.sub ? " &middot; " + ps.sub : "") + "</div></div>"
+        + '<div class="icons">' + iconBtn("restore-job", j.id, iconRestore(), "Restore job") + iconBtn("del-job", j.id, iconTrash(), "Delete job") + "</div></div>";
+    });
+    html += "</div></div>";
+  }
+
+  html += '<div class="block desk-only"><div class="collapse-head" data-action="toggle-tasktypes" role="button" tabindex="0">'
+    + '<span class="chev ' + (taskTypesOpen ? "open" : "") + '">' + iconChevron() + '</span><span class="section-label" style="margin:0">Task types</span></div>';
+  if (taskTypesOpen) {
+    html += '<p style="font-size:12px;color:var(--faint);margin:8px 0 10px">Order here sets the order in the task menu. Move your most used to the top. Renaming a task also updates that task on your past entries.</p>';
+    html += '<div class="list">';
+    state.tasks.forEach(function (t, i) {
+      var first = i === 0, last = i === state.tasks.length - 1;
+      if (taskEditIndex === i) {
+        html += '<div class="entry task-row"><div class="body"><input type="text" id="taskEditInput" value="' + esc(t) + '" autocomplete="off" style="width:100%"></div><div class="icons">'
+          + '<button class="btn small primary" data-action="save-task">' + iconCheck() + "<span>Save</span></button>"
+          + '<button class="btn small ghost" data-action="cancel-task">Cancel</button></div></div>';
+      } else {
+        html += '<div class="entry task-row"><div class="body"><div class="t">' + esc(t) + '</div></div><div class="icons">'
+          + '<button class="btn ghost" data-action="move-task-up" data-id="' + i + '" aria-label="Move up"' + (first ? " disabled" : "") + ">" + iconArrowUp() + "</button>"
+          + '<button class="btn ghost" data-action="move-task-down" data-id="' + i + '" aria-label="Move down"' + (last ? " disabled" : "") + ">" + iconArrowDown() + "</button>"
+          + iconBtn("edit-task", i, iconEdit(), "Rename task")
+          + iconBtn("del-task", i, iconTrash(), "Remove task") + "</div></div>";
+      }
+    });
+    html += "</div>";
+    html += '<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="newTask" placeholder="Add a task type" autocomplete="off" style="max-width:240px">' + btn("add-task", "Add", "small", iconPlus()) + "</div>";
+  }
+  html += "</div>";
+
+  html += '<div class="block desk-only"><p class="section-label">Data</p><div class="btns">'
+    + btn("backup", "Back up data", "small", iconDownload()) + btn("restore", "Restore from file", "small", iconUpload()) + "</div>"
+    + '<p style="font-size:12px;color:var(--faint);margin-top:9px">A backup is a single file with all your jobs, time, clients, invoices and settings. Your Google Sheet keeps everything too, but a file in OneDrive now and then is a good extra copy.</p>'
+    + '<input type="file" id="restoreFile" accept="application/json,.json" class="hide"></div>';
+  return html;
+}
+
+/* ---------- render: reports view ---------- */
+function setQuickRange(which) {
+  repQuick = which;
+  var now = new Date(), from, to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59).getTime();
+  if (which === "today") from = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  else if (which === "week") { var dow = (now.getDay() + 6) % 7; from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow).getTime(); }
+  else if (which === "month") from = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  else { from = 0; to = Date.now() + 86400000; }
+  repRange = { from: from, to: to };
+}
+function repEntries() { if (!repRange) setQuickRange("week"); return state.entries.filter(function (e) { return e.start >= repRange.from && e.start <= repRange.to; }); }
+
+function viewReports() {
+  if (!repRange) setQuickRange(repQuick);
+  var list = repEntries();
+  var totalRaw = 0, billable = 0, paid = 0, writtenOff = 0, byJob = {};
+  list.forEach(function (e) {
+    totalRaw += e.duration;
+    var bsec = roundSeconds(e.duration), tracked = trackedValueForEntry(e), scaled = scaledValueForEntry(e), billed = billedValueForEntry(e);
+    billable += billed; writtenOff += (tracked - scaled); if (statusOf(e) === "paid") paid += billed;
+    if (!byJob[e.code]) byJob[e.code] = { rawSec: 0, billSec: 0, amt: 0, client: clientOf(e.code), desc: descOf(e.code) };
+    byJob[e.code].rawSec += e.duration; byJob[e.code].billSec += bsec; byJob[e.code].amt += billed;
+  });
+  var outstanding = billable - paid;
+
+  var html = "";
+  html += '<div class="rep-quick">' + repBtn("today", "Today") + repBtn("week", "This week") + repBtn("month", "This month") + repBtn("all", "All") + "</div>";
+
+  var r = state.settings.rounding;
+  html += '<div class="billing-row"><span>Billing rounding</span><select id="roundingSel">'
+    + '<option value="off"' + (r === "off" ? " selected" : "") + ">Off</option>"
+    + '<option value="nearest15"' + (r === "nearest15" ? " selected" : "") + ">Nearest 15 min</option>"
+    + '<option value="up15"' + (r === "up15" ? " selected" : "") + ">Round up to 15 min</option></select>"
+    + (r === "off" ? "" : '<span style="color:var(--faint)">Billable figures only. Tracked time stays exact.</span>') + "</div>";
+
+  html += '<div class="totals four">'
+    + statBox("Total tracked", fmtDur(totalRaw))
+    + statBox("Billable", billable ? money(billable) : "-")
+    + statBox("Outstanding", billable ? money(outstanding) : "-")
+    + statBox("Written off", writtenOff > 0.005 ? money(writtenOff) : "-") + "</div>";
+
+  var codes = Object.keys(byJob);
+  var anyOpen = codes.some(function (c) { return repExpanded[c]; });
+  html += '<div class="block">';
+  if (!codes.length) html += '<p class="section-label">By job</p><div class="empty">No tracked time in this range.</div>';
+  else {
+    html += '<div class="reg-head"><p class="section-label" style="margin:0">By job</p>'
+      + (anyOpen ? '<button class="btn ghost small" data-action="collapse-all-jobs">' + iconCollapseAll() + "<span>Collapse all</span></button>" : "") + "</div>";
+    html += '<p style="font-size:12px;color:var(--faint);margin:-2px 0 10px">Grouped by code series. An amount shows amber once invoiced and green once paid.</p>';
+    var groups = {};
+    codes.forEach(function (c) { var s = seriesOf(c); (groups[s] = groups[s] || []).push(c); });
+    Object.keys(groups).sort().forEach(function (s) {
+      var jobsIn = groups[s].sort(function (a, b) { return a.localeCompare(b); });
+      html += '<div class="rep-series-head"><span class="nm">' + esc(s) + '</span><span class="ct">' + jobsIn.length + (jobsIn.length === 1 ? " job" : " jobs") + "</span></div>";
+      html += '<div class="list">';
+      jobsIn.forEach(function (c) {
+        var open = !!repExpanded[c], g = byJob[c], pay = jobPayState(list, c);
+        var amtCls = pay === "paid" ? " amt-paid" : pay === "sent" ? " amt-sent" : "";
+        html += '<div class="job-group">';
+        var gps = jobPrimarySub(g.desc, g.client);
+        html += '<div class="entry job-head" data-action="toggle-job" data-id="' + esc(c) + '" role="button" tabindex="0" aria-expanded="' + open + '">'
+          + '<span class="chev ' + (open ? "open" : "") + '">' + iconChevron() + '</span><span class="badge">' + esc(c) + "</span>"
+          + '<div class="body"><div class="t">' + gps.primary + (gps.sub ? ' <span style="color:var(--faint)">&middot; ' + gps.sub + "</span>" : "") + "</div></div>"
+          + '<span class="dur">' + (g.billSec / 3600).toFixed(2) + " h</span>" + (g.amt ? '<span class="rate-cell' + amtCls + '">' + money(g.amt) + "</span>" : "") + "</div>";
+        if (open) {
+          var sub = list.filter(function (e) { return e.code === c; }).sort(function (a, b) { return b.start - a.start; });
+          html += '<div class="job-tools">'
+            + btn2d("print-job", c, "Printable summary", "small", iconPrinter())
+            + btn2d("make-invoice", c, "Create invoice", "small", iconInvoice())
+            + btn2("mark-paid", c, "Mark sent as paid", "small", iconCheck())
+            + btn2("mark-sent", c, "Mark unbilled as sent", "small", iconReceipt())
+            + btn2("mark-unbilled", c, "Mark sent as unbilled", "small", iconRestore()) + "</div>";
+          var byTask = {};
+          sub.forEach(function (e) { var bs = roundSeconds(e.duration); if (!byTask[e.task]) byTask[e.task] = { sec: 0, amt: 0 }; byTask[e.task].sec += bs; byTask[e.task].amt += billedValueForEntry(e); });
+          html += '<div class="task-sub"><div class="ts-title">By task</div>';
+          Object.keys(byTask).sort(function (a, b) { return byTask[b].sec - byTask[a].sec; }).forEach(function (tn) {
+            html += '<div class="task-sub-row"><span class="tname">' + esc(tn) + '</span><span class="tnum">' + (byTask[tn].sec / 3600).toFixed(2) + " h" + (byTask[tn].amt ? "  &middot;  " + money(byTask[tn].amt) : "") + "</span></div>";
+          });
+          html += "</div>";
+          html += '<div class="job-entries">'; sub.forEach(function (e) { html += repEntryRow(e); }); html += "</div>";
+        }
+        html += "</div>";
+      });
+      html += "</div>";
+    });
+    html += "</div>";
+  }
+
+  html += '<div class="btns desk-only">' + btn("export-csv", "Export CSV", "small", iconDownload()) + "</div>";
+  html += issuedInvoicesBlock();
+  html += receivedBlock();
+  return html;
+}
+function receivedBlock() {
+  var paidInv = state.invoices.filter(function (iv) { return invoiceStatus(iv) === "Paid"; });
+  var curFY = finYearOf(Date.now()), yearsSet = {}; yearsSet[curFY] = 1;
+  paidInv.forEach(function (iv) { yearsSet[finYearOf(invoiceReceivedDate(iv))] = 1; });
+  var years = Object.keys(yearsSet).map(Number).sort(function (a, b) { return b - a; });
+  if (repFinYear === null || years.indexOf(repFinYear) === -1) repFinYear = years.indexOf(curFY) !== -1 ? curFY : years[0];
+  var sel = repFinYear;
+  var order = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5];
+  var names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var buckets = {}, gstB = {}, total = 0, gstTotal = 0; order.forEach(function (m) { buckets[m] = 0; gstB[m] = 0; });
+  paidInv.forEach(function (iv) { var rd = invoiceReceivedDate(iv); if (finYearOf(rd) === sel) { var mo = new Date(rd).getMonth(), g = iv.gstApplied ? (iv.gst || 0) : 0; buckets[mo] += iv.total || 0; total += iv.total || 0; gstB[mo] += g; gstTotal += g; } });
+  var pills = years.map(function (y) { return '<button class="btn small ' + (y === sel ? "active" : "") + '" data-action="set-finyear" data-id="' + y + '">' + finYearLabel(y) + "</button>"; }).join("");
+  var rows = order.map(function (m) {
+    var yr = (m >= 6) ? sel : sel + 1;
+    return '<div class="fin-row"><span>' + names[m] + " " + yr + '</span><span class="num">' + (gstB[m] ? '<span class="fin-gst">incl. GST ' + money(gstB[m]) + "</span> " : "") + (buckets[m] ? money(buckets[m]) : '<span class="fin-zero">-</span>') + "</span></div>";
+  }).join("");
+  var html = '<div class="block"><p class="section-label">Received</p>';
+  html += '<div class="rep-quick" style="margin-bottom:8px">' + pills + "</div>";
+  html += '<p style="font-size:12px;color:var(--faint);margin:-2px 0 10px">Money received from paid invoices, by the month each was marked paid. ' + finYearLabel(sel) + ", 1 Jul to 30 Jun.</p>";
+  html += '<div class="fin-table">' + rows + '<div class="fin-row fin-total"><span>Total received</span><span class="num">' + money(total) + "</span></div>"
+    + (gstTotal ? '<div class="fin-row"><span>GST included (for BAS)</span><span class="num">' + money(gstTotal) + '</span></div><div class="fin-row"><span>Excluding GST</span><span class="num">' + money(total - gstTotal) + "</span></div>" : "")
+    + "</div></div>";
+  return html;
+}
+function issuedInvoicesBlock() {
+  var invs = state.invoices.slice().sort(function (a, b) { return (b.createdAt || b.issuedDate) - (a.createdAt || a.issuedDate); });
+  var paidCount = invs.filter(function (inv) { return invoiceStatus(inv) === "Paid"; }).length;
+  var shown = state.showPaidInvoices ? invs : invs.filter(function (inv) { return invoiceStatus(inv) !== "Paid"; });
+  var paidToggle = paidCount ? '<button class="btn ghost small" data-action="toggle-show-paid-invoices">' + (state.showPaidInvoices ? "Hide paid" : "Show paid (" + paidCount + ")") + "</button>" : "";
+  var html = '<div class="block"><div class="reg-head"><p class="section-label" style="margin:0">Issued invoices</p><div class="reg-head-actions">' + paidToggle + "</div></div>";
+  if (!invs.length) html += '<div class="empty">No invoices yet. Create one from a job above.</div>';
+  else if (!shown.length) html += '<div class="empty">Every issued invoice is paid and hidden. Use "Show paid" above to see them.</div>';
+  else {
+    html += '<div class="list">';
+    shown.forEach(function (inv) {
+      var st = invoiceStatus(inv), od = overdueDays(inv);
+      var ips = jobPrimarySub(inv.jobDesc, inv.client);
+      html += '<div class="entry' + (od ? " overdue" : "") + '"><span class="badge">' + esc(inv.number) + "</span>"
+        + '<div class="body"><div class="t">' + ips.primary + "</div>"
+        + '<div class="sub">' + (ips.sub ? ips.sub + " &middot; " : "") + "Issued " + esc(fmtDate(inv.issuedDate)) + (st !== "Paid" && inv.dueDate ? " &middot; Due " + esc(fmtDate(inv.dueDate)) : "") + " &middot; " + esc(inv.jobCode) + addedByHtml(inv) + "</div></div>"
+        + (od ? '<span class="st-pill st-overdue">Overdue ' + od + (od === 1 ? " day" : " days") + "</span>" : '<span class="st-pill st-' + (st === "Paid" ? "paid" : "sent") + '">' + st + "</span>")
+        + '<span class="dur">' + money(inv.total) + "</span>"
+        + '<div class="icons desk-only">' + iconBtn("view-invoice", inv.id, iconPrinter(), "View or print invoice") + iconBtn("void-invoice", inv.id, iconBan(), "Void invoice") + "</div></div>";
+    });
+    html += "</div>";
+  }
+  html += "</div>";
+  return html;
+}
+function btn2d(action, id, text, cls, ic) { return '<button class="btn desk-only ' + (cls || "") + '" data-action="' + action + '" data-id="' + esc(id) + '">' + (ic || "") + "<span>" + text + "</span></button>"; }
+function btn2(action, id, text, cls, ic) { return '<button class="btn ' + (cls || "") + '" data-action="' + action + '" data-id="' + esc(id) + '">' + (ic || "") + "<span>" + text + "</span></button>"; }
+
+function statusLabel(s) { return s === "paid" ? "Paid" : s === "sent" ? "Sent" : "Unbilled"; }
+function repEntryRow(e) {
+  var s = statusOf(e);
+  return '<div class="entry"><div class="body">'
+    + '<div class="t">' + fmtDateShort(e.start) + '<span class="when"> &middot; ' + fmtTimeOfDay(e.start) + " to " + fmtTimeOfDay(e.end) + "</span></div>"
+    + '<div class="line2">' + esc(e.task) + (e.rate !== undefined && e.rate !== null && e.rate !== "" ? ' <span style="color:var(--accent-text)">@ ' + money(e.rate) + "/hr</span>" : "") + addedByHtml(e) + "</div>"
+    + (e.notes ? '<div class="line3">' + noteInline(e.notes) + "</div>" : "") + "</div>"
+    + '<button class="st-pill st-' + s + '" data-action="cycle-status" data-id="' + e.id + '" aria-label="Change status, currently ' + statusLabel(s) + '">' + statusLabel(s) + "</button>"
+    + '<span class="dur">' + fmtDur(e.duration) + "</span>"
+    + '<div class="icons">'
+    + iconBtn("edit-entry", e.id, iconEdit(), "Edit entry") + iconBtn("del-entry", e.id, iconTrash(), "Delete entry") + "</div></div>";
+}
+
+/* ---------- phone layout, device settings, sync screens (version 1.0) ---------- */
+var PHONE_MQ = window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+function isPhone() { return !!(PHONE_MQ && PHONE_MQ.matches); }
+if (PHONE_MQ) { try { PHONE_MQ.addEventListener("change", function () { if (view === "settings" && isPhone()) view = "timer"; render(); }); } catch (e) {} }
+var addJobOpen = false;
+
+/* "Added by" marker: only on things the other person added, never your own. */
+function addedByHtml(r) {
+  if (!r || !r.addedBy) return "";
+  var me = who().toLowerCase();
+  if (me && String(r.addedBy).toLowerCase() === me) return "";
+  return ' <span class="added-by">&middot; Added by ' + esc(r.addedBy) + "</span>";
+}
+
+/* Overdue: sent, not paid, and past the due date. */
+function dayStart(ms) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+function overdueDays(inv) {
+  if (!inv || !inv.dueDate || invoiceStatus(inv) === "Paid") return 0;
+  var n = Math.round((dayStart(Date.now()) - dayStart(inv.dueDate)) / 86400000);
+  return n > 0 ? n : 0;
+}
+
+/* Browser tab title shows the running timer, so it can be seen from any other tab. */
+function updateTitle() {
+  if (document.getElementById("printRoot") && document.getElementById("printRoot").innerHTML) return;
+  if (state.timer) {
+    var s = Math.floor(timerElapsed()), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    var d = descOf(state.timer.code) || state.timer.code;
+    document.title = (state.timer.running ? "▶ " : "⏸ ") + h + ":" + pad(m) + " " + d;
+  } else document.title = baseTitle;
+}
+
+function welcomeModal() {
+  var html = '<div class="overlay"><div class="modal"><h3>Welcome to Job Tracker</h3>'
+    + '<p style="font-size:14px;color:var(--muted);margin:0 0 14px">There is nothing on this device yet. Pick one:</p>'
+    + '<div class="welcome-opt"><b>Already using it on another device?</b><span>Connect with the sync code from that device and everything comes across.</span>' + btn("sync-setup", "Connect to sync", "primary", "") + "</div>"
+    + '<div class="welcome-opt desk-only"><b>Moving from the old server version?</b><span>Load the backup file you made with "Back up data", then connect to sync.</span>' + btn("welcome-restore", "Load a backup file", "", iconUpload()) + "</div>"
+    + '<div class="welcome-opt"><b>Starting fresh?</b><span>Begin with an empty tracker. You can connect to sync later.</span>' + btn("modal-cancel", "Start empty", "", "") + "</div>"
+    + '<input type="file" id="restoreFile" accept="application/json,.json" class="hide"></div></div>';
+  setModal(html);
+}
+function syncSetupModal() {
+  var html = '<div class="overlay" data-action="overlay"><div class="modal"><h3>Connect to sync</h3>'
+    + '<p style="font-size:13px;color:var(--muted);margin:0 0 8px"><b style="color:var(--text)">Another device already syncing?</b> Paste its sync code (on that device: Settings or the gear, then Copy sync code). It starts with JT~.</p>'
+    + '<p style="font-size:13px;color:var(--muted);margin:0 0 12px"><b style="color:var(--text)">Very first device?</b> Paste the Web app link from the Job Tracker Google Sheet\'s Apps Script (it ends in /exec). The guide shows the steps.</p>'
+    + '<div class="field"><label class="lbl">Your name on this device (shows as "Added by" on the other person\'s devices)</label><input type="text" id="syncWho" value="' + esc(who()) + '" placeholder="John" autocomplete="off"></div>'
+    + '<div class="field"><label class="lbl">Sync code or link</label><textarea id="syncIn" rows="3" spellcheck="false" autocomplete="off" style="font-family:var(--mono);font-size:13px"></textarea></div>'
+    + '<p id="syncErr" style="color:var(--danger);font-size:13px;margin:0"></p>'
+    + '<div class="modal-actions">' + btn("modal-cancel", "Cancel", "", "") + '<button class="btn primary" id="syncGoBtn" data-action="sync-go">Connect</button></div></div></div>';
+  setModal(html);
+  setTimeout(function () { var t = document.getElementById(who() ? "syncIn" : "syncWho"); if (t) t.focus(); }, 30);
+}
+function syncConnectClick() {
+  var b = document.getElementById("syncGoBtn"); if (!b || b.disabled) return;
+  var text = document.getElementById("syncIn").value.trim(), name = document.getElementById("syncWho").value.trim();
+  var err = document.getElementById("syncErr");
+  if (!name) { err.textContent = "Type your name first, for example John or Carla."; return; }
+  if (!text) { err.textContent = "Paste the sync code or link first."; return; }
+  b.disabled = true; b.textContent = "Connecting...";
+  connectSync(text, name).then(function (msg) {
+    if (msg) { if (document.getElementById("syncErr")) { document.getElementById("syncErr").textContent = msg; b.disabled = false; b.textContent = "Connect"; } return; }
+    closeModal(); render(); toast("Sync is on. Your data is kept in your Google Sheet.");
+  });
+}
+function themeSeg() {
+  var t = themePref();
+  return '<div class="seg" style="margin:0">'
+    + '<button data-action="set-theme" data-id="dark"' + (t === "dark" ? ' class="active"' : "") + ">Dark</button>"
+    + '<button data-action="set-theme" data-id="light"' + (t === "light" ? ' class="active"' : "") + ">Light</button>"
+    + '<button data-action="set-theme" data-id="match"' + (t === "match" ? ' class="active"' : "") + ">Match device</button></div>";
+}
+/* This device: sync, name, look, version. Settings tab on the computer; the gear on the phone. */
+function deviceCards() {
+  var html = '<div class="set-card"><h4>Sync with Google Sheet</h4>';
+  if (!syncConf) {
+    html += '<p style="font-size:13px;color:var(--muted);margin:0 0 12px">Keeps every computer and phone the same through your own Google Sheet. Set up once; the guide shows each step.</p>'
+      + btn("sync-setup", "Connect to sync", "primary", "");
+  } else {
+    html += '<p id="syncLine" style="margin:0 0 8px">' + syncLineInner() + "</p>"
+      + '<p style="font-size:13px;color:var(--muted);margin:0 0 12px">Every change goes to your Google Sheet within a few seconds. Other devices pick it up when they open, and every 30 seconds while open.</p>'
+      + '<div class="btns">' + btn("sync-now", "Sync now", "primary", "") + btn("sync-copy", "Copy sync code", "", "")
+      + (syncConf.sheet ? btn("sync-sheet", "Open the sheet", "", "") : "") + btn("sync-stop", "Stop syncing here", "danger", "") + "</div>"
+      + '<p style="font-size:12px;color:var(--faint);margin:10px 0 0">Treat the sync code like a password: anyone with it can see and change your data. Never send it by text or email; read it off one screen onto the other, or use AirDrop.</p>';
+  }
+  html += "</div>";
+  html += '<div class="set-card"><h4>This device</h4><div class="set-grid">'
+    + '<div><label class="lbl">Your name on this device</label><input type="text" id="setWho" value="' + esc(who()) + '" placeholder="John" autocomplete="off"></div>'
+    + '<div style="display:flex;align-items:flex-end">' + btn("save-who", "Save name", "small", "") + "</div></div>"
+    + '<p style="font-size:12px;color:var(--faint);margin:8px 0 12px">Use the same name on all your own devices. Things you add show "Added by" this name on the other person\'s devices.</p>'
+    + '<label class="lbl">Appearance</label>' + themeSeg()
+    + '<p style="font-size:12px;color:var(--faint);margin:14px 0 0">Job Tracker version ' + esc(APP_VERSION) + "</p></div>";
+  return html;
+}
+function deviceModal() {
+  setModal('<div class="overlay" data-action="overlay"><div class="modal">' + '<h3>Settings for this phone</h3>' + deviceCards()
+    + '<p style="font-size:12px;color:var(--faint);margin:0">Business details, invoices and task types are set on the computer.</p>'
+    + '<div class="modal-actions">' + btn("modal-cancel", "Done", "primary", "") + "</div></div></div>");
+}
+function bottomTabs() {
+  var ic = {
+    timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+    jobs: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    clients: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/></svg>',
+    reports: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+  };
+  var names = { timer: "Timer", jobs: "Jobs", clients: "Clients", reports: "Reports" };
+  return Object.keys(ic).map(function (k) { return '<button data-view="' + k + '"' + (view === k ? ' class="active"' : "") + ">" + ic[k] + "<span>" + names[k] + "</span></button>"; }).join("");
+}
+
+/* ---------- main render ---------- */
+function render() {
+  var app = document.getElementById("app");
+  if (view === "settings" && isPhone()) view = "timer";
+  if (view === "timer") app.innerHTML = viewTimer();
+  else if (view === "jobs") app.innerHTML = viewJobs();
+  else if (view === "clients") app.innerHTML = viewClients();
+  else if (view === "reports") app.innerHTML = viewReports();
+  else app.innerHTML = viewSettings();
+
+  document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === view); });
+  var bt = document.getElementById("btabs"); if (bt) bt.innerHTML = bottomTabs();
+  var bn = document.getElementById("browserNote"); if (bn) bn.classList.toggle("show", isPhone() && !isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent));
+  updateTitle();
+
+  updateStoreNote();
+
+  updateUndoButton();
+  if (view === "timer" && !state.timer) initJobPicker();
+  if (view === "jobs" && taskEditIndex >= 0) { var te = document.getElementById("taskEditInput"); if (te) { te.focus(); te.select(); } }
+  if (view === "clients") filterClients();
+  autoGrowAll();
+}
+function autoGrow(el) { if (!el) return; el.style.height = "auto"; el.style.height = (el.scrollHeight + 2) + "px"; }
+function autoGrowAll() { document.querySelectorAll("textarea").forEach(autoGrow); }
+
+/* ---------- modals ---------- */
+function setModal(html) { document.getElementById("modalRoot").innerHTML = html; autoGrowAll(); }
+function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
+function toLocalInput(ms) { var d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
+
+function entryModal(entry) {
+  var isNew = !entry;
+  var e = entry || { code: prefill.code || "", task: state.tasks[0] || "", notes: "", start: Date.now() - 1800000, end: Date.now(), duration: 1800 };
+  var mode = isNew ? "duration" : "times";
+  var taskOpts = state.tasks.map(function (t) { return '<option' + (t === e.task ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("");
+  var jobOpts = activeJobs().map(function (j) { return '<option value="' + esc(j.code) + '">' + esc(j.code) + (j.client ? " - " + esc(j.client) : "") + "</option>"; }).join("");
+  var jobRateHint = rateOf(e.code) ? "Leave blank to use the job rate of " + money(rateOf(e.code)) + "/hr" : "Leave blank to use the job rate";
+  var html = '<div class="overlay" data-action="overlay"><div class="modal">'
+    + "<h3>" + (isNew ? "Add entry" : "Edit entry") + "</h3>"
+    + '<div class="seg" id="entrySeg"><button data-mode="duration"' + (mode === "duration" ? ' class="active"' : "") + ">Duration</button><button data-mode=\"times\"" + (mode === "times" ? ' class="active"' : "") + ">Start and end</button></div>"
+    + '<div class="field"><label class="lbl">Job code</label><input type="text" id="mCode" list="mJobList" value="' + esc(e.code) + '" autocomplete="off"><datalist id="mJobList">' + jobOpts + "</datalist></div>"
+    + '<div class="field"><label class="lbl">Task</label><select id="mTask">' + taskOpts + "</select></div>"
+    + '<div id="durFields"' + (mode === "times" ? ' class="hide"' : "") + '><div class="field"><label class="lbl">Date and start time</label><input type="datetime-local" id="mStart2" value="' + toLocalInput(e.start) + '"></div>'
+    + '<div class="field"><label class="lbl">Duration</label><input type="text" id="mDur" placeholder="e.g. 45m or 1h 30m" value="' + (isNew ? "" : fmtDur(e.duration)) + '"></div></div>'
+    + '<div id="timeFields"' + (mode === "duration" ? ' class="hide"' : "") + '><div class="field"><label class="lbl">Start</label><input type="datetime-local" id="mStart" value="' + toLocalInput(e.start) + '"></div>'
+    + '<div class="field"><label class="lbl">End</label><input type="datetime-local" id="mEnd" value="' + toLocalInput(e.end) + '"></div></div>'
+    + '<div class="field"><label class="lbl">Rate for this entry only</label><input type="number" id="mRate" min="0" step="1" placeholder="' + esc(jobRateHint) + '" value="' + (e.rate !== undefined && e.rate !== null && e.rate !== "" ? e.rate : "") + '"></div>'
+    + '<div class="field"><label class="lbl">Notes (each line becomes a bullet on the printable summary)</label><textarea id="mNotes" rows="2">' + esc(e.notes || "") + "</textarea></div>"
+    + '<div class="modal-actions">' + btn("modal-cancel", "Cancel", "", "") + '<button class="btn primary" data-action="modal-save" data-id="' + (entry ? entry.id : "") + '" data-mode="' + mode + '">Save</button></div></div></div>';
+  setModal(html);
+}
+
+function jobModal(job) {
+  var clients = clientList().map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join("");
+  var html = '<div class="overlay" data-action="overlay"><div class="modal"><h3>Edit job</h3>'
+    + '<div class="field"><label class="lbl">Code</label><input type="text" id="jCode" value="' + esc(job.code) + '"></div>'
+    + '<div class="field"><label class="lbl">Client</label><input type="text" id="jClient" list="jClientList" autocomplete="off" value="' + esc(job.client || "") + '"><datalist id="jClientList">' + clients + '</datalist><div style="font-size:12px;color:var(--faint);margin-top:4px">Pick an existing client or type a new name to create one. Manage full client details in the Clients tab.</div></div>'
+    + '<div class="field"><label class="lbl">Description</label><input type="text" id="jDesc" value="' + esc(job.description || "") + '"></div>'
+    + '<div class="field"><label class="lbl">Rate /hr</label><input type="number" id="jRate" value="' + (job.rate || "") + '" min="0" step="1"></div>'
+    + '<div class="field"><label class="lbl">Start date</label><input type="date" id="jStart" value="' + esc(job.startDate || "") + '"></div>'
+    + '<div class="field"><label class="lbl">Notes (appears on the printable summary)</label><textarea id="jNotes" rows="3">' + esc(job.notes || "") + "</textarea></div>"
+    + '<div class="modal-actions"><button class="btn" data-action="del-job" data-id="' + job.id + '" style="margin-right:auto;color:#d9534f">Delete job</button>' + btn("modal-cancel", "Cancel", "", "") + '<button class="btn primary" data-action="job-save" data-id="' + job.id + '">Save</button></div></div></div>';
+  setModal(html);
+}
+
+function forgottenTimerModal() {
+  var t = state.timer, cl = clientOf(t.code), since = fmtTimeOfDay(t.startedAt), lastSeen = fmtTimeOfDay(state.lastActive);
+  var gapMin = Math.round((Date.now() - state.lastActive) / 60000);
+  var gapTxt = gapMin >= 120 ? Math.round(gapMin / 60) + " hours" : gapMin + " minutes";
+  var html = '<div class="overlay"><div class="modal"><h3>A timer was still running</h3>'
+    + '<p style="font-size:14px;color:var(--muted);margin:0 0 8px"><strong style="color:var(--text)">' + esc(t.code) + "</strong>" + (cl ? " &middot; " + esc(cl) : "") + " &middot; " + esc(t.task) + "</p>"
+    + '<p style="font-size:14px;color:var(--muted);margin:0 0 16px">It started at ' + since + ", and the app was last active at " + lastSeen + ", about " + gapTxt + " ago. If you stepped away without stopping it, you can trim it back to when you last used the app.</p>"
+    + '<div class="modal-actions"><button class="btn" data-action="forgot-keep">I kept working</button><button class="btn primary" data-action="forgot-trim">Stop it at ' + lastSeen + "</button></div></div></div>";
+  setModal(html);
+}
+
+/* ---------- printable summary ---------- */
+function noteBullets(text) { return (text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join(""); }
+function entryNoteHtml(text) { return (text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { return '<div class="pnote">' + esc(l) + "</div>"; }).join(""); }
+function printSummary(code) {
+  var job = findJob(code) || { code: code, client: "", description: "", rate: 0, startDate: "", notes: "" };
+  printName = safeFileName((job.client ? job.client + " " : "") + (job.code || code) + " summary");
+  setPrintTitle();
+  var list = repEntries().filter(function (e) { return e.code === code; }).sort(function (a, b) { return a.start - b.start; });
+  var totalRaw = 0, totalBill = 0, totalAmt = 0, paidAmt = 0, byTask = {}, anyBillable = false;
+  list.forEach(function (e) {
+    var er = entryRate(e), bs = roundSeconds(e.duration), amt = bs / 3600 * er;
+    if (er > 0) anyBillable = true;
+    totalRaw += e.duration; totalBill += bs; totalAmt += amt; if (statusOf(e) === "paid") paidAmt += amt;
+    if (!byTask[e.task]) byTask[e.task] = { sec: 0, amt: 0 }; byTask[e.task].sec += bs; byTask[e.task].amt += amt;
+  });
+  var outstanding = totalAmt - paidAmt;
+  var rangeTxt = repQuick === "all" ? "All time" : repQuick === "today" ? "Today" : repQuick === "week" ? "This week" : "This month";
+  var jobRate = rateOf(code);
+
+  var rows = list.map(function (e) {
+    var er = entryRate(e), bs = roundSeconds(e.duration);
+    return "<tr><td>" + fmtDate(e.start) + "</td><td>" + esc(e.task) + entryNoteHtml(e.notes) + "</td><td class='num'>" + (e.duration / 3600).toFixed(2)
+      + "</td><td class='num'>" + (bs / 3600).toFixed(2) + "</td><td class='num'>" + (er ? money(er) + "/hr" : "-")
+      + "</td><td class='num'>" + (er ? money(bs / 3600 * er) : "-")
+      + "</td><td>" + statusLabel(statusOf(e)) + "</td></tr>";
+  }).join("");
+  var taskRows = Object.keys(byTask).sort(function (a, b) { return byTask[b].sec - byTask[a].sec; }).map(function (tn) {
+    return "<tr><td>" + esc(tn) + "</td><td class='num'>" + (byTask[tn].sec / 3600).toFixed(2) + "</td><td class='num'>" + (byTask[tn].amt ? money(byTask[tn].amt) : "-") + "</td></tr>";
+  }).join("");
+
+  var html = '<div class="print-overlay"><div class="print-bar">'
+    + btn("print-now", "Print", "primary", "") + btn("print-close", "Close", "", "") + "</div>"
+    + '<div class="print-doc">'
+    + "<h2>" + esc(job.client || "Job summary") + '</h2><div class="pmeta"><span class="pcode">' + esc(job.code) + "</span>"
+    + (job.description ? " &middot; " + esc(job.description) : "")
+    + (job.startDate ? " &middot; started " + fmtDate(new Date(job.startDate).getTime()) : "")
+    + (jobRate ? " &middot; " + money(jobRate) + "/hr" : "")
+    + " &middot; " + rangeTxt + "</div>"
+    + (job.notes ? '<ul class="pnotes">' + noteBullets(job.notes) + "</ul>" : "")
+    + "<table><thead><tr><th>Date</th><th>Task</th><th class='num'>Tracked</th><th class='num'>Billable</th><th class='num'>Rate</th><th class='num'>Amount</th><th>Status</th></tr></thead><tbody>"
+    + (rows || "<tr><td colspan='7' style='color:#999'>No entries in this range.</td></tr>") + "</tbody></table>"
+    + (taskRows ? "<table><thead><tr><th>Task total</th><th class='num'>Hours</th><th class='num'>Amount</th></tr></thead><tbody>" + taskRows + "</tbody></table>" : "")
+    + '<div class="ptotals">'
+    + "<div><span>Total tracked</span><span>" + (totalRaw / 3600).toFixed(2) + " h</span></div>"
+    + "<div><span>Total billable</span><span>" + (totalBill / 3600).toFixed(2) + " h</span></div>"
+    + (anyBillable ? "<div><span>Paid</span><span>" + money(paidAmt) + "</span></div>" : "")
+    + (anyBillable ? "<div><span>Outstanding</span><span>" + money(outstanding) + "</span></div>" : "")
+    + (anyBillable ? '<div class="grand"><span>Total amount</span><span>' + money(totalAmt) + "</span></div>" : "")
+    + "</div></div></div>";
+  document.getElementById("printRoot").innerHTML = html;
+}
+function closePrint() { draftInvoice = null; document.getElementById("printRoot").innerHTML = ""; restoreTitle(); }
+
+/* ---------- invoicing ---------- */
+function toDateInput(ms) { var d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function gatherUnbilled(code) {
+  return state.entries.filter(function (e) { return e.code === code && statusOf(e) === "unbilled" && e.duration > 0 && entryRate(e) > 0; })
+    .sort(function (a, b) { return a.start - b.start; });
+}
+function invoiceLinesFor(entries) {
+  var map = {}, order = [];
+  entries.forEach(function (e) {
+    var er = entryRate(e), bs = roundSeconds(e.duration), key = e.task + "||" + er;
+    if (!map[key]) { map[key] = { task: e.task, rate: er, sec: 0 }; order.push(key); }
+    map[key].sec += bs;
+  });
+  var lines = order.map(function (k) { var m = map[k], hours = m.sec / 3600; return { task: m.task, rate: m.rate, hours: hours, trackedHours: hours, amount: roundD(hours * m.rate) }; });
+  lines.sort(function (a, b) { return b.hours - a.hours; });
+  return lines;
+}
+function nextInvoiceNumber(code) {
+  var used = {}; state.invoices.forEach(function (iv) { used[(iv.number || "").toLowerCase()] = 1; });
+  if (!used[code.toLowerCase()]) return code;
+  var n = 2; while (used[(code + "-" + n).toLowerCase()]) n++;
+  return code + "-" + n;
+}
+function lastClientEmail(client) {
+  if (!client) return "";
+  var c = client.toLowerCase(), best = null;
+  state.invoices.forEach(function (iv) { if (iv.clientEmail && (iv.client || "").toLowerCase() === c) { if (!best || iv.issuedDate > best.issuedDate) best = iv; } });
+  return best ? best.clientEmail : "";
+}
+function clientEmailFor(client) {
+  if (!client) return "";
+  var c = client.toLowerCase(), found = "";
+  state.jobs.forEach(function (j) { if ((j.client || "").toLowerCase() === c && j.clientEmail && j.clientEmail.trim()) found = j.clientEmail.trim(); });
+  return found || lastClientEmail(client);
+}
+function invoiceStatus(inv) {
+  var idset = {}; (inv.entryIds || []).forEach(function (x) { idset[x] = 1; });
+  var ents = state.entries.filter(function (e) { return idset[e.id]; });
+  if (ents.length && ents.every(function (e) { return statusOf(e) === "paid"; })) return "Paid";
+  return "Sent";
+}
+function entryInvoice(e) {
+  if (!e.invoiceNo) return null;
+  return state.invoices.filter(function (iv) { return iv.number === e.invoiceNo; })[0] || null;
+}
+/* For an invoiced entry, the ratio of billed to tracked value on its matching invoice line.
+   1 for anything not on an invoice, so uninvoiced time keeps its full value. */
+function billRatioForEntry(e) {
+  var iv = entryInvoice(e);
+  if (!iv || !iv.lines) return 1;
+  var er = entryRate(e);
+  for (var i = 0; i < iv.lines.length; i++) {
+    var l = iv.lines[i];
+    if (l.task === e.task && l.rate === er) {
+      var trk = (l.trackedHours != null) ? l.trackedHours : l.hours;
+      return trk > 0 ? (l.hours / trk) : 1;
+    }
+  }
+  return 1;
+}
+/* Tracked value at full rate, before any invoice reduction. */
+function trackedValueForEntry(e) { return roundSeconds(e.duration) / 3600 * entryRate(e); }
+/* Value after the invoice line reduction (the goodwill write down), before rounding. */
+function scaledValueForEntry(e) { return trackedValueForEntry(e) * billRatioForEntry(e); }
+/* Each invoiced entry's share of its invoice's round up, spread by scaled value so any
+   date range reconciles. Rounding is a surcharge, so it is kept out of the write down. */
+function roundingShareForEntry(e) {
+  var iv = entryInvoice(e);
+  if (!iv || !iv.rounding || !(iv.subtotal > 0)) return 0;
+  return iv.rounding * (scaledValueForEntry(e) / iv.subtotal);
+}
+/* What Reports counts as invoiced for this entry: reduced value plus its rounding share. */
+function billedValueForEntry(e) { return scaledValueForEntry(e) + roundingShareForEntry(e); }
+function invoiceNoteLines(jobCode, entryIds) {
+  var out = [], seen = {};
+  function add(text) {
+    (text || "").split(/\r?\n/).forEach(function (l) {
+      l = l.trim(); if (!l) return;
+      var k = l.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(l);
+    });
+  }
+  var job = findJob(jobCode); if (job) add(job.notes);
+  var idset = {}; (entryIds || []).forEach(function (x) { idset[x] = 1; });
+  state.entries.filter(function (e) { return idset[e.id]; }).sort(function (a, b) { return a.start - b.start; }).forEach(function (e) { add(e.notes); });
+  return out;
+}
+function bulletsFromLines(lines) { return lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join(""); }
+
+function invoiceModal(code) {
+  var ents = gatherUnbilled(code);
+  if (!ents.length) { toast("Nothing unbilled to invoice for " + code); return; }
+  var lines = invoiceLinesFor(ents);
+  var subtotal = lines.reduce(function (a, l) { return a + l.amount; }, 0);
+  pendingInvoice = { code: code, entryIds: ents.map(function (e) { return e.id; }), lines: lines, subtotal: subtotal, periodFrom: ents[0].start, periodTo: ents[ents.length - 1].start };
+  var job = findJob(code) || { client: "", notes: "", clientId: null };
+  var cli = clientForJob(job);
+  var billCompany = cli ? cli.company : (job.client || "");
+  var billContact = cli ? (cli.contact || "") : "";
+  var biz = state.settings.business, profiles = biz.profiles;
+  var profOpts = profiles.map(function (p, i) { return '<option value="' + i + '"' + (i === biz.active ? " selected" : "") + ">Business " + (i + 1) + ": " + esc(p.name) + "</option>"; }).join("");
+  var num = nextInvoiceNumber(code), emailDefault = cli ? (cli.email || "") : ((job.clientEmail && job.clientEmail.trim()) || clientEmailFor(job.client)), noteLines = invoiceNoteLines(code, pendingInvoice.entryIds), hasNotes = noteLines.length > 0, defGst = state.settings.gst;
+  var previewRows = lines.map(function (l, i) {
+    var t = l.trackedHours.toFixed(2);
+    return '<tr><td class="tl">' + esc(l.task) + '</td>'
+      + '<td class="num"><span class="inv-hrs-ro" id="invRo_' + i + '">' + l.hours.toFixed(2) + '</span>'
+      + '<span class="inv-hrs-ed"><input type="text" inputmode="decimal" class="inv-hrs" id="invHours_' + i + '" data-idx="' + i + '" data-rate="' + l.rate + '" data-tracked="' + l.trackedHours + '" value="' + l.hours.toFixed(2) + '"><span class="inv-trk">' + t + ' tracked</span></span></td>'
+      + '<td class="num">' + money(l.rate) + '</td>'
+      + '<td class="num" id="invAmt_' + i + '">' + money(l.amount) + '</td></tr>';
+  }).join("");
+  var html = '<div class="overlay" data-action="overlay"><div class="modal"><h3>Create invoice</h3>'
+    + '<p style="font-size:13px;color:var(--muted);margin:-6px 0 14px">' + ents.length + (ents.length === 1 ? " entry" : " entries") + ' of unbilled time for <strong style="color:var(--text)">' + esc(code) + "</strong>, " + fmtDate(pendingInvoice.periodFrom) + " to " + fmtDate(pendingInvoice.periodTo) + ".</p>"
+    + '<div class="field"><label class="lbl">Business</label><select id="invBiz">' + profOpts + "</select></div>"
+    + '<div class="field"><label class="lbl">Invoice number</label><input type="text" id="invNum" value="' + esc(num) + '"></div>'
+    + '<div class="field"><label class="lbl">Bill to (company)</label><input type="text" id="invClient" value="' + esc(billCompany) + '"></div>'
+    + '<div class="field"><label class="lbl">Contact (optional)</label><input type="text" id="invContact" value="' + esc(billContact) + '"></div>'
+    + '<div class="field"><label class="lbl">Client email (optional)</label><input type="text" id="invEmail" value="' + esc(emailDefault) + '" placeholder="Carried from the client when set"></div>'
+    + '<label class="set-check"><input type="checkbox" id="invShowEmail" checked> Show this email on the invoice</label>'
+    + '<div class="field-row" style="margin-bottom:12px"><div><label class="lbl">Issue date</label><input type="date" id="invDate" value="' + toDateInput(Date.now()) + '"></div>'
+    + '<div><label class="lbl">Terms (days)</label><input type="number" id="invDays" min="0" step="1" value="' + state.settings.dueDays + '"></div></div>'
+    + '<label class="set-check"><input type="checkbox" id="invGst"' + (defGst ? " checked" : "") + '> Apply 10% GST (Tax Invoice)</label>'
+    + '<label class="set-check"><input type="checkbox" id="invRound"> Round total up to nearest $5</label>'
+    + '<label class="set-check"><input type="checkbox" id="invNotes"' + (hasNotes ? "" : " disabled") + '> Show notes on the invoice</label>'
+    + (hasNotes ? '<div style="font-size:12px;color:var(--faint);margin:-4px 0 6px">Uses the notes from this job and the time entries being billed.</div>' : '<div style="font-size:12px;color:var(--faint);margin:-4px 0 6px">No notes found on this job or its time entries.</div>')
+    + '<label class="set-check"><input type="checkbox" id="invAppend"> Append the detailed breakdown as extra pages</label>'
+    + '<label class="set-check"><input type="checkbox" id="invAdjust"> Adjust billed hours</label>'
+    + '<div class="field" style="margin-top:2px"><label class="lbl">Lines (one row per task)</label>'
+    + '<div class="inv-lines" id="invLines"><table><thead><tr><th class="tl">Task</th><th>Hours</th><th>Rate</th><th>Amount</th></tr></thead><tbody>' + previewRows + '</tbody></table></div>'
+    + '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span style="color:var(--muted)">Subtotal</span><span id="invSubtotalVal" style="font-family:var(--mono)">' + money(subtotal) + "</span></div>"
+    + '<div id="invWrittenLine" style="display:none;justify-content:space-between;margin-top:4px;font-size:12px;color:var(--faint)"><span>Written off</span><span id="invWrittenVal" style="font-family:var(--mono)"></span></div>'
+    + (defGst ? "" : '<div style="font-size:12px;color:var(--faint);margin-top:4px">GST is off, so the total equals the subtotal unless you tick the GST box above.</div>')
+    + "</div>"
+    + '<div class="modal-actions">' + btn("modal-cancel", "Cancel", "", "") + '<button class="btn primary" data-action="invoice-preview" data-id="' + esc(code) + '">Preview invoice</button></div></div></div>';
+  setModal(html);
+  initInvoiceAdjust();
+}
+
+/* Live editing of billed hours inside the Create invoice dialog. Time entries are never touched. */
+function initInvoiceAdjust() {
+  var box = document.getElementById("invLines"), chk = document.getElementById("invAdjust");
+  if (!box || !chk) return;
+  var subEl = document.getElementById("invSubtotalVal"), wLine = document.getElementById("invWrittenLine"), wVal = document.getElementById("invWrittenVal");
+  var inputs = box.querySelectorAll(".inv-hrs");
+  function recompute() {
+    var sub = 0, tracked = 0;
+    inputs.forEach(function (inp) {
+      var rate = parseFloat(inp.getAttribute("data-rate")) || 0, trk = parseFloat(inp.getAttribute("data-tracked")) || 0, idx = inp.getAttribute("data-idx");
+      var billed = trk;
+      if (chk.checked) { var v = parseFloat(inp.value); billed = (isNaN(v) || v < 0) ? 0 : Math.min(v, trk); }
+      var amt = roundD(billed * rate);
+      var amtEl = document.getElementById("invAmt_" + idx); if (amtEl) amtEl.textContent = money(amt);
+      sub += amt; tracked += roundD(trk * rate);
+    });
+    if (subEl) subEl.textContent = money(sub);
+    var off = tracked - sub;
+    if (wLine) { if (chk.checked && off > 0.005) { wLine.style.display = "flex"; if (wVal) wVal.textContent = money(off); } else wLine.style.display = "none"; }
+  }
+  chk.addEventListener("change", function () {
+    box.classList.toggle("adjust-on", chk.checked);
+    if (!chk.checked) inputs.forEach(function (inp) { inp.value = (parseFloat(inp.getAttribute("data-tracked")) || 0).toFixed(2); });
+    recompute();
+  });
+  inputs.forEach(function (inp) {
+    inp.addEventListener("input", recompute);
+    inp.addEventListener("change", function () {
+      var trk = parseFloat(inp.getAttribute("data-tracked")) || 0, v = parseFloat(inp.value);
+      if (isNaN(v) || v < 0) v = 0; if (v > trk) v = trk;
+      inp.value = v.toFixed(2); recompute();
+    });
+  });
+  recompute();
+}
+
+function buildDraftFromModal() {
+  if (!pendingInvoice) return null;
+  var pi = pendingInvoice;
+  var number = document.getElementById("invNum").value.trim();
+  if (!number) { document.getElementById("invNum").classList.add("invalid"); return null; }
+  if (state.invoices.some(function (iv) { return (iv.number || "").toLowerCase() === number.toLowerCase(); })) { alert("Invoice number " + number + " has already been used. Choose another."); return null; }
+  var profileIndex = parseInt(document.getElementById("invBiz").value, 10) || 0;
+  var client = document.getElementById("invClient").value.trim();
+  var contactEl = document.getElementById("invContact"), contact = contactEl ? contactEl.value.trim() : "";
+  var email = document.getElementById("invEmail").value.trim();
+  var showEmailEl = document.getElementById("invShowEmail"), showEmail = showEmailEl ? showEmailEl.checked : true;
+  var dateVal = document.getElementById("invDate").value;
+  var issue = dateVal ? new Date(dateVal + "T00:00:00").getTime() : Date.now();
+  if (isNaN(issue)) issue = Date.now();
+  var termDays = parseInt(document.getElementById("invDays").value, 10); if (isNaN(termDays) || termDays < 0) termDays = 0;
+  var gstApplied = document.getElementById("invGst").checked;
+  var roundEl = document.getElementById("invRound"), roundTotal = !!(roundEl && roundEl.checked);
+  var notesEl = document.getElementById("invNotes"), includeNotes = !!(notesEl && notesEl.checked);
+  var appendBreakdown = document.getElementById("invAppend").checked;
+  var adjustEl = document.getElementById("invAdjust"), adjustOn = !!(adjustEl && adjustEl.checked);
+  var lines = pi.lines.map(function (l, i) {
+    var billed = l.trackedHours;
+    if (adjustOn) { var inp = document.getElementById("invHours_" + i); if (inp) { var v = parseFloat(inp.value); if (!isNaN(v) && v >= 0) billed = Math.min(v, l.trackedHours); } }
+    return { task: l.task, rate: l.rate, hours: billed, trackedHours: l.trackedHours, amount: roundD(billed * l.rate) };
+  });
+  var subtotal = lines.reduce(function (a, l) { return a + l.amount; }, 0), gst = gstApplied ? roundD(subtotal * 0.1) : 0;
+  var rawTotal = subtotal + gst, total = rawTotal, rounding = 0;
+  if (roundTotal && rawTotal > 0) { total = Math.ceil(rawTotal / 5) * 5; rounding = total - rawTotal; }
+  return { number: number, jobCode: pi.code, jobDesc: ((findJob(pi.code) || {}).description || ""), profileIndex: profileIndex, client: client, contact: contact, clientEmail: email, showEmail: showEmail,
+    issuedDate: issue, dueDate: issue + termDays * 86400000, termDays: termDays, periodFrom: pi.periodFrom, periodTo: pi.periodTo,
+    lines: lines, subtotal: subtotal, gst: gst, total: total, gstApplied: gstApplied, roundTotal: roundTotal, rounding: rounding,
+    includeNotes: includeNotes, appendBreakdown: appendBreakdown, entryIds: pi.entryIds.slice() };
+}
+
+/* Preview only. Nothing is stored and no time is marked sent until the invoice is saved. */
+function previewInvoice() {
+  var draft = buildDraftFromModal();
+  if (!draft) return;
+  draftInvoice = draft;
+  closeModal();
+  renderInvoice(draft, false);
+}
+
+/* Commit the previewed draft: store it and mark its time as sent. */
+function saveInvoice() {
+  if (!draftInvoice) return;
+  var draft = draftInvoice;
+  if (state.invoices.some(function (iv) { return (iv.number || "").toLowerCase() === draft.number.toLowerCase(); })) { alert("Invoice number " + draft.number + " has already been used."); return; }
+  pushUndo();
+  draft.id = uid(); draft.createdAt = Date.now();
+  var idset = {}; draft.entryIds.forEach(function (x) { idset[x] = 1; });
+  state.entries.forEach(function (e) { if (idset[e.id]) { e.status = "sent"; e.invoiceNo = draft.number; delete e.invoiced; } });
+  state.invoices.push(draft);
+  draftInvoice = null;
+  save(); render(); renderInvoice(draft, true); toast("Invoice " + draft.number + " saved");
+}
+
+function voidInvoice(id) {
+  var inv = state.invoices.filter(function (iv) { return iv.id === id; })[0];
+  if (!inv) return;
+  if (!confirm("Void invoice " + inv.number + "? Its time goes back to unbilled so you can invoice it again. No logged time is deleted.")) return;
+  pushUndo();
+  var idset = {}; (inv.entryIds || []).forEach(function (x) { idset[x] = 1; });
+  state.entries.forEach(function (e) { if (idset[e.id]) { e.status = "unbilled"; delete e.invoiceNo; } });
+  state.invoices = state.invoices.filter(function (iv) { return iv.id !== id; });
+  save(); render(); closePrint(); toast("Invoice " + inv.number + " voided");
+}
+
+function buildBreakdownDoc(inv) {
+  var idset = {}; (inv.entryIds || []).forEach(function (x) { idset[x] = 1; });
+  var ents = state.entries.filter(function (e) { return idset[e.id]; }).sort(function (a, b) { return a.start - b.start; });
+  var rows = ents.map(function (e) {
+    var er = entryRate(e), bs = roundSeconds(e.duration);
+    return "<tr><td>" + fmtDate(e.start) + "</td><td>" + esc(e.task) + entryNoteHtml(e.notes) + "</td><td class='num'>" + (e.duration / 3600).toFixed(2)
+      + "</td><td class='num'>" + (bs / 3600).toFixed(2) + "</td><td class='num'>" + money(er) + "/hr</td><td class='num'>" + money(bs / 3600 * er) + "</td></tr>";
+  }).join("");
+  var bdesc = (inv.jobDesc != null && inv.jobDesc !== "") ? inv.jobDesc : ((findJob(inv.jobCode) || {}).description || "");
+  var trackedTotal = (inv.lines || []).reduce(function (a, l) { var trk = (l.trackedHours != null ? l.trackedHours : l.hours); return a + roundD(trk * l.rate); }, 0);
+  var billedTotal = inv.subtotal, off = trackedTotal - billedTotal;
+  return '<div class="print-doc inv" style="page-break-before:always;break-before:page;margin-top:24px">'
+    + '<h2 style="margin:0 0 2px;font-size:18px">Detailed breakdown</h2>'
+    + '<div class="pmeta">Invoice <span class="pcode">' + esc(inv.number) + "</span>" + (bdesc ? " &middot; " + esc(bdesc) : "") + "</div>"
+    + "<table><thead><tr><th>Date</th><th>Task</th><th class='num'>Tracked</th><th class='num'>Billable</th><th class='num'>Rate</th><th class='num'>Amount</th></tr></thead><tbody>"
+    + rows + "</tbody></table>"
+    + '<div class="ptotals">'
+    + "<div><span>Tracked total</span><span>" + money(trackedTotal) + "</span></div>"
+    + (off > 0.005 ? "<div><span>Written off</span><span>" + money(off) + "</span></div>" : "")
+    + '<div class="grand"><span>Billed total</span><span>' + money(billedTotal) + "</span></div>"
+    + "</div></div>";
+}
+
+function renderInvoice(inv, committed) {
+  var profs = (state.settings.business && state.settings.business.profiles) || [], prof = profs[inv.profileIndex] || profs[0] || { name: "", mobile: "", email: "", abn: "", logo: "" };
+  var pay = state.settings.payment || {}, job = findJob(inv.jobCode) || { notes: "" };
+  var title = inv.gstApplied ? "Tax Invoice" : "Invoice";
+  var logoHtml = prof.logo ? '<img class="inv-logo" src="' + esc(prof.logo) + '" alt="">' : "";
+  var cl = [];
+  if (prof.mobile) cl.push("Mobile " + esc(prof.mobile));
+  if (prof.email) cl.push(esc(prof.email));
+  var abnHtml = prof.abn ? '<div class="inv-abn">ABN ' + esc(fmtAbn(prof.abn)) + "</div>" : "";
+  var head = '<div class="inv-head"><div class="inv-id">' + logoHtml
+    + '<div class="inv-biz">' + esc(prof.name || "") + "</div>"
+    + abnHtml
+    + '<div class="inv-contact">' + cl.join("<br>") + "</div></div>"
+    + '<div class="inv-meta"><div class="inv-title">' + title + "</div>"
+    + '<div class="inv-no"><span class="lbl">No.</span> <span class="num">' + esc(inv.number) + "</span></div>"
+    + '<div class="inv-dates"><div>Issued ' + fmtDate(inv.issuedDate) + "</div>"
+    + '<div class="strong">Payment Due ' + fmtDate(inv.dueDate) + " (" + inv.termDays + " days)</div>"
+    + "<div>Period " + fmtDate(inv.periodFrom) + " to " + fmtDate(inv.periodTo) + "</div></div></div></div>";
+  var jdesc = (inv.jobDesc != null && inv.jobDesc !== "") ? inv.jobDesc : ((job && job.description) || "");
+  var jobLine = '<div class="inv-job"><span class="lbl">Job:</span> <span class="pcode">' + esc(inv.jobCode) + "</span>"
+    + (jdesc ? ' <span class="sep">&middot;</span> <span class="jd">' + esc(jdesc) + "</span>" : "") + "</div>";
+  printName = safeFileName(title + " " + inv.number + (jdesc ? " " + jdesc : "") + (inv.client ? " " + inv.client : ""));
+  setPrintTitle();
+  var billto = '<div class="inv-billto"><div class="lbl-cap">Bill to</div><div class="nm">' + (inv.client ? esc(inv.client) : "Client") + "</div>"
+    + (inv.contact ? '<div class="em" style="color:var(--text)">' + esc(inv.contact) + "</div>" : "")
+    + ((inv.showEmail !== false && inv.clientEmail) ? '<div class="em">' + esc(inv.clientEmail) + "</div>" : "") + "</div>";
+  var noteLines = inv.includeNotes ? invoiceNoteLines(inv.jobCode, inv.entryIds) : [];
+  var notesHtml = noteLines.length ? '<div class="inv-notes"><div class="lbl-cap">Notes</div><ul>' + bulletsFromLines(noteLines) + "</ul></div>" : "";
+  var rowsHtml = inv.lines.map(function (l) {
+    return '<tr><td>' + esc(l.task) + '</td><td class="num">' + l.hours.toFixed(2) + '</td><td class="num">' + money(l.rate) + '/hr</td><td class="num">' + money(l.amount) + "</td></tr>";
+  }).join("");
+  var totals = '<div class="inv-totals"><div class="row"><span style="color:var(--muted)">Subtotal</span><span>' + money(inv.subtotal) + "</span></div>"
+    + (inv.gstApplied ? '<div class="row"><span style="color:var(--muted)">GST (10%)</span><span>' + money(inv.gst) + "</span></div>" : "")
+    + (inv.rounding > 0.005 ? '<div class="row"><span style="color:var(--muted)">Rounding</span><span>' + money(inv.rounding) + "</span></div>" : "")
+    + '<div class="row grand"><span>Total due</span><span>' + money(inv.total) + "</span></div></div>";
+  var payLines = [];
+  if (pay.lead) payLines.push(esc(pay.lead));
+  if (pay.accountName) payLines.push('Account Name: <span class="pstrong">' + esc(pay.accountName) + "</span>");
+  if (pay.bsb || pay.accountNumber) payLines.push('BSB: <span class="pstrong">' + esc(pay.bsb || "") + "</span> &nbsp;/&nbsp; Account Number: <span class=\"pstrong\">" + esc(pay.accountNumber || "") + "</span>");
+  if (pay.note) payLines.push(esc(pay.note));
+  var doc = '<div class="print-doc inv">' + head + jobLine + '<div class="inv-rule"></div>'
+    + '<div class="inv-mid">' + billto + notesHtml + "</div>"
+    + '<table><thead><tr><th>Task</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>' + rowsHtml + "</tbody></table>"
+    + totals + '<div class="inv-rule"></div>'
+    + '<div class="inv-pay"><div class="lbl-cap">Payment</div><div style="margin-top:6px">' + payLines.join("<br>") + "</div></div></div>";
+  var breakdown = inv.appendBreakdown ? buildBreakdownDoc(inv) : "";
+  var bar;
+  if (committed) {
+    bar = btn("print-now", "Print or save PDF", "primary", "")
+      + '<button class="btn" data-action="void-invoice" data-id="' + inv.id + '">Void</button>'
+      + btn("print-close", "Close", "", "");
+  } else {
+    bar = '<span style="margin-right:auto;align-self:center;color:var(--faint);font-size:12px">Draft preview. Nothing is recorded until you save.</span>'
+      + '<button class="btn primary" data-action="invoice-save">Save invoice</button>'
+      + btn("print-now", "Print or save PDF", "", "")
+      + btn("print-close", "Discard", "", "");
+  }
+  document.getElementById("printRoot").innerHTML = '<div class="print-overlay"><div class="print-bar">' + bar + "</div>" + doc + breakdown + "</div>";
+}
+
+/* ---------- render: settings view ---------- */
+function profileCard(p, i) {
+  return '<div class="set-card"><h4>Business ' + (i + 1) + '</h4><div class="set-grid">'
+    + '<div class="full"><label class="lbl">Business name</label><input type="text" id="setName' + i + '" value="' + esc(p.name) + '"></div>'
+    + '<div><label class="lbl">Mobile</label><input type="text" id="setMobile' + i + '" value="' + esc(p.mobile) + '"></div>'
+    + '<div><label class="lbl">Email</label><input type="text" id="setEmail' + i + '" value="' + esc(p.email) + '"></div>'
+    + '<div class="full"><label class="lbl">ABN (shown on every invoice)</label><input type="text" id="setAbn' + i + '" value="' + esc(p.abn || "") + '" placeholder="Leave blank if not registered"></div>'
+    + '<div class="full"><label class="lbl">Notes (internal only, not shown on invoices)</label><textarea id="setNotes' + i + '" rows="2" placeholder="Anything you want to remember about this business">' + esc(p.notes || "") + "</textarea></div>"
+    + '</div><p style="font-size:12px;color:var(--faint);margin:9px 0 0">Logo: not set. The logo uploader will live here once you have the artwork.</p></div>';
+}
+function viewSettings() {
+  var s = state.settings, biz = s.business, p0 = biz.profiles[0], p1 = biz.profiles[1], pay = s.payment;
+  var html = '<p class="section-label">Sync and this computer</p>' + deviceCards() + '<p class="section-label" style="margin-top:26px">Business and invoicing</p>';
+  html += '<p style="font-size:12px;color:var(--faint);margin:-4px 0 14px">These details fill your invoices. Pick the active business, then edit either profile. They sync to your Google Sheet with everything else, never to GitHub.</p>';
+  html += '<div class="set-card"><h4>Active business</h4><select id="setActive" style="max-width:280px">'
+    + '<option value="0"' + (biz.active === 0 ? " selected" : "") + ">Business 1: " + esc(p0.name) + "</option>"
+    + '<option value="1"' + (biz.active === 1 ? " selected" : "") + ">Business 2: " + esc(p1.name) + "</option></select>"
+    + '<p style="font-size:12px;color:var(--faint);margin:8px 0 0">The default on new invoices. You can still switch per invoice.</p></div>';
+  html += profileCard(p0, 0) + profileCard(p1, 1);
+  html += '<div class="set-card"><h4>Payment details</h4><div class="set-grid">'
+    + '<div class="full"><label class="lbl">Lead line</label><input type="text" id="setPayLead" value="' + esc(pay.lead) + '"></div>'
+    + '<div class="full"><label class="lbl">Account name</label><input type="text" id="setPayAcc" value="' + esc(pay.accountName) + '"></div>'
+    + '<div><label class="lbl">BSB</label><input type="text" id="setPayBsb" value="' + esc(pay.bsb) + '"></div>'
+    + '<div><label class="lbl">Account number</label><input type="text" id="setPayNum" value="' + esc(pay.accountNumber) + '"></div>'
+    + '<div class="full"><label class="lbl">Footer note</label><input type="text" id="setPayNote" value="' + esc(pay.note) + '"></div></div></div>';
+  html += '<div class="set-card"><h4>Invoice defaults</h4><div class="set-grid">'
+    + '<div><label class="lbl">Payment terms (days)</label><input type="number" id="setDueDays" min="0" step="1" value="' + s.dueDays + '"></div></div>'
+    + '<label class="set-check"><input type="checkbox" id="setGst"' + (s.gst ? " checked" : "") + '> Registered for GST (titles the document Tax Invoice and adds a 10% line)</label>'
+    + '<p style="font-size:12px;color:var(--faint);margin:2px 0 0">Off by default. You can also flip GST on each invoice as you create it.</p></div>';
+  html += '<div style="margin:2px 0 26px">' + btn("save-settings", "Save settings", "primary", iconCheck()) + "</div>";
+  return html;
+}
+function saveSettings() {
+  pushUndo();
+  var biz = state.settings.business;
+  biz.active = parseInt(document.getElementById("setActive").value, 10) || 0;
+  [0, 1].forEach(function (i) {
+    var p = biz.profiles[i];
+    p.name = document.getElementById("setName" + i).value.trim();
+    p.mobile = document.getElementById("setMobile" + i).value.trim();
+    p.email = document.getElementById("setEmail" + i).value.trim();
+    p.abn = document.getElementById("setAbn" + i).value.trim();
+    p.notes = document.getElementById("setNotes" + i).value;
+  });
+  var pay = state.settings.payment;
+  pay.lead = document.getElementById("setPayLead").value;
+  pay.accountName = document.getElementById("setPayAcc").value.trim();
+  pay.bsb = document.getElementById("setPayBsb").value.trim();
+  pay.accountNumber = document.getElementById("setPayNum").value.trim();
+  pay.note = document.getElementById("setPayNote").value;
+  var dd = parseInt(document.getElementById("setDueDays").value, 10); state.settings.dueDays = (isNaN(dd) || dd < 0) ? 0 : dd;
+  state.settings.gst = document.getElementById("setGst").checked;
+  save(); render(); toast("Settings saved");
+}
+
+/* ---------- task types ---------- */
+function renameTask(i, raw) {
+  if (i < 0 || i >= state.tasks.length) { taskEditIndex = -1; render(); return; }
+  var newName = (raw || "").trim(), old = state.tasks[i];
+  if (!newName || newName === old) { taskEditIndex = -1; render(); return; }
+  pushUndo();
+  var lower = newName.toLowerCase(), canonical = newName;
+  state.tasks.forEach(function (t, idx) { if (idx !== i && t.toLowerCase() === lower) canonical = t; });
+  state.entries.forEach(function (e) { if (e.task === old) e.task = canonical; });
+  if (state.timer && state.timer.task === old) state.timer.task = canonical;
+  if (prefill.task === old) prefill.task = canonical;
+  state.tasks[i] = canonical;
+  var seen = {}, out = [];
+  state.tasks.forEach(function (t) { var k = t.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(t); } });
+  state.tasks = out;
+  taskEditIndex = -1;
+  save(); render(); toast("Task renamed");
+}
+
+/* ---------- clients ---------- */
+function cdRow(label, val, pre) {
+  var v = (val && String(val).trim()) ? esc(val) : '<span style="color:var(--faint)">Not set</span>';
+  return '<div class="cd-row"><span class="cd-l">' + label + '</span><span class="cd-v' + (pre ? " pre" : "") + '">' + v + "</span></div>";
+}
+function viewClients() {
+  var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><p class="section-label" style="margin:0">Clients</p>'
+    + btn("add-client", "Add client", "small primary", iconPlus()) + "</div>";
+  html += '<p style="font-size:12px;color:var(--faint);margin:0 0 14px">One record per client. Jobs and invoices pull the company, contact, and email from here, so updating a client updates it everywhere it is used. Click a client to see all of its details.</p>';
+  var list = state.clients.slice().sort(function (a, b) { return (a.company || "").localeCompare(b.company || ""); });
+  if (!list.length) { html += '<div class="empty">No clients yet. Add one above, or just type a client name when you create a job and it will be added here.</div>'; return html; }
+  if (list.length > 6) html += '<input type="text" id="clientSearch" class="client-search" placeholder="Search clients by company, contact, or email" autocomplete="off" value="' + esc(clientQuery) + '">';
+  html += '<div class="list" id="clientList">';
+  list.forEach(function (c) {
+    var jobs = jobsForClient(c.id);
+    var sub = [c.contact ? esc(c.contact) : "", c.email ? esc(c.email) : "", c.phone ? esc(c.phone) : ""].filter(Boolean).join(" &middot; ") + addedByHtml(c);
+    var open = !!clientExpanded[c.id];
+    var hay = esc(((c.company || "") + " " + (c.contact || "") + " " + (c.email || "")).toLowerCase());
+    html += '<div class="client-card" data-search="' + hay + '">'
+      + '<div class="client-head" data-action="toggle-client" data-id="' + c.id + '" role="button" tabindex="0">'
+      + '<span class="chev ' + (open ? "open" : "") + '">' + iconChevron() + "</span>"
+      + '<div class="body"><div class="t">' + esc(c.company || "Unnamed") + "</div>"
+      + (sub ? '<div class="sub">' + sub + "</div>" : "")
+      + '<div class="sub" style="color:var(--faint)">' + (jobs.length ? jobs.length + (jobs.length === 1 ? " job" : " jobs") : "No jobs yet") + "</div></div>"
+      + '<div class="icons">' + iconBtn("edit-client", c.id, iconEdit(), "Edit client") + iconBtn("del-client", c.id, iconTrash(), "Delete client") + "</div></div>";
+    if (open) {
+      html += '<div class="client-detail">'
+        + cdRow("Contact", c.contact) + cdRow("Email", c.email) + cdRow("Phone", c.phone)
+        + cdRow("Address", c.address, true) + cdRow("Notes", c.notes, true)
+        + '<div class="cd-row"><span class="cd-l">Jobs</span><span class="cd-v">' + (jobs.length ? '<ul class="cd-jobs">' + jobs.map(function (j) { return j.code; }).sort().map(function (jc) { return "<li>" + esc(jc) + "</li>"; }).join("") + "</ul>" : '<span style="color:var(--faint)">None yet</span>') + "</span></div></div>";
+    }
+    html += "</div>";
+  });
+  html += "</div>";
+  html += '<div class="client-none hide" id="clientNone">No clients match your search.</div>';
+  return html;
+}
+function filterClients() {
+  var q = (clientQuery || "").trim().toLowerCase();
+  var cards = document.querySelectorAll("#clientList .client-card");
+  var shown = 0;
+  cards.forEach(function (card) {
+    var hit = !q || (card.getAttribute("data-search") || "").indexOf(q) !== -1;
+    card.style.display = hit ? "" : "none";
+    if (hit) shown++;
+  });
+  var none = document.getElementById("clientNone");
+  if (none) none.classList.toggle("hide", !(q && shown === 0));
+}
+function clientModal(client) {
+  var c = client || { id: "", company: "", contact: "", email: "", phone: "", address: "", notes: "" };
+  var isNew = !c.id;
+  var html = '<div class="overlay" data-action="overlay"><div class="modal"><h3>' + (isNew ? "Add client" : "Edit client") + "</h3>"
+    + '<div class="field"><label class="lbl">Company</label><input type="text" id="cCompany" value="' + esc(c.company || "") + '" autocomplete="off"></div>'
+    + '<div class="field"><label class="lbl">Contact</label><input type="text" id="cContact" value="' + esc(c.contact || "") + '" autocomplete="off"></div>'
+    + '<div class="field"><label class="lbl">Email</label><input type="email" id="cEmail" value="' + esc(c.email || "") + '" autocomplete="off"></div>'
+    + '<div class="field"><label class="lbl">Phone</label><input type="text" id="cPhone" value="' + esc(c.phone || "") + '" autocomplete="off"></div>'
+    + '<div class="field"><label class="lbl">Address</label><textarea id="cAddress" rows="2">' + esc(c.address || "") + "</textarea></div>"
+    + '<div class="field"><label class="lbl">Notes</label><textarea id="cNotes" rows="2">' + esc(c.notes || "") + "</textarea></div>"
+    + '<div class="modal-actions">' + btn("modal-cancel", "Cancel", "", "") + '<button class="btn primary" data-action="client-save" data-id="' + esc(c.id) + '">Save</button></div></div></div>';
+  setModal(html);
+}
+function saveClient(id) {
+  var company = document.getElementById("cCompany").value.trim();
+  if (!company) { document.getElementById("cCompany").classList.add("invalid"); return; }
+  var dup = state.clients.filter(function (x) { return x.id !== id && (x.company || "").toLowerCase() === company.toLowerCase(); })[0];
+  if (dup) { alert("A client called " + company + " already exists."); return; }
+  pushUndo();
+  var isNew = !id, c;
+  if (isNew) { c = { id: uid(), company: "", contact: "", email: "", phone: "", address: "", notes: "" }; state.clients.push(c); }
+  else { c = clientById(id); if (!c) return; }
+  var oldCompany = c.company;
+  c.company = company;
+  c.contact = document.getElementById("cContact").value.trim();
+  c.email = document.getElementById("cEmail").value.trim();
+  c.phone = document.getElementById("cPhone").value.trim();
+  c.address = document.getElementById("cAddress").value.trim();
+  c.notes = document.getElementById("cNotes").value.trim();
+  if (!isNew && oldCompany !== company) state.jobs.forEach(function (j) { if (j.clientId === c.id) j.client = company; });
+  save(); closeModal(); render(); toast(isNew ? "Client added" : "Client saved");
+}
+function deleteJob(id) {
+  var dj = state.jobs.filter(function (x) { return x.id === id; })[0]; if (!dj) return;
+  var invs = state.invoices.filter(function (iv) { return iv.jobCode === dj.code; });
+  if (invs.length) { alert("Job " + dj.code + " has " + invs.length + (invs.length === 1 ? " issued invoice" : " issued invoices") + ". Void " + (invs.length === 1 ? "it" : "them") + " in the Reports tab first, then delete."); return; }
+  var ec = state.entries.filter(function (e) { return e.code === dj.code; }).length;
+  var msg = "Delete job " + dj.code + "?" + (ec ? " Its " + ec + " logged " + (ec === 1 ? "entry stays" : "entries stay") + " in your history." : "");
+  if (!confirm(msg)) return;
+  pushUndo();
+  state.jobs = state.jobs.filter(function (x) { return x.id !== id; });
+  save(); closeModal(); render(); toast("Job deleted");
+}
+
+function deleteClient(id) {
+  var c = clientById(id); if (!c) return;
+  var jobs = jobsForClient(id);
+  if (jobs.length) { alert(c.company + " has " + jobs.length + (jobs.length === 1 ? " job" : " jobs") + " linked. Change those jobs to another client first, then delete."); return; }
+  if (!confirm("Delete client " + c.company + "?")) return;
+  pushUndo();
+  state.clients = state.clients.filter(function (x) { return x.id !== id; });
+  save(); render(); toast("Client deleted");
+}
+
+/* ---------- csv + backup ---------- */
+function downloadFile(name, content, type) {
+  var blob = new Blob([content], { type: type }), url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function exportCsv() {
+  var list = repEntries().slice().sort(function (a, b) { return a.start - b.start; });
+  var rows = [["Date", "Job code", "Client", "Description", "Task", "Start", "End", "Tracked hours", "Billable hours", "Rate", "Amount", "Status", "Notes"]];
+  list.forEach(function (e) {
+    var rate = entryRate(e), bh = roundSeconds(e.duration) / 3600;
+    rows.push([dayKey(e.start), e.code, clientOf(e.code), descOf(e.code), e.task, new Date(e.start).toLocaleString(), new Date(e.end).toLocaleString(),
+      (e.duration / 3600).toFixed(2), bh.toFixed(2), rate ? rate : "", rate ? (bh * rate).toFixed(2) : "", statusLabel(statusOf(e)), e.notes || ""]);
+  });
+  var csv = rows.map(function (r) { return r.map(function (c) { c = String(c == null ? "" : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(","); }).join("\n");
+  downloadFile("job-tracker-export-" + todayKey() + ".csv", csv, "text/csv");
+  toast("CSV exported");
+}
+
+/* ---------- events ---------- */
+function onTabClick(ev) {
+  var b = ev.target.closest("button[data-view]"); if (!b) return;
+  var v = b.getAttribute("data-view");
+  if (v === view) { var w = document.querySelector(".wrap"); if (w) w.scrollTop = 0; window.scrollTo(0, 0); return; }
+  view = v; taskEditIndex = -1; addJobOpen = false; render();
+  var w2 = document.querySelector(".wrap"); if (w2 && isPhone()) w2.scrollTop = 0;
+}
+document.getElementById("tabs").addEventListener("click", onTabClick);
+document.getElementById("btabs").addEventListener("click", onTabClick);
+
+document.body.addEventListener("click", function (ev) {
+  var pick = ev.target.closest(".combo-item");
+  if (pick) { var inp = document.getElementById("jobInput"); if (inp) { inp.value = pick.getAttribute("data-pick"); hidePanel(); } return; }
+  var el = ev.target.closest("[data-action]"); if (!el) return;
+  var action = el.getAttribute("data-action"), id = el.getAttribute("data-id");
+
+  if (action === "start") {
+    var ci = document.getElementById("jobInput"), code = (ci.value || "").trim();
+    if (!code) { ci.classList.add("invalid"); ci.focus(); return; }
+    var task = document.getElementById("taskInput").value, notes = document.getElementById("notesInput").value.trim();
+    if (!findJob(code)) { pushUndo(); state.jobs.push({ id: uid(), code: code, client: "", clientEmail: "", description: "", rate: null, startDate: "", notes: "", archived: false }); toast("Added new job code " + code); }
+    startTimer(code, task, notes);
+  }
+  else if (action === "pause") pauseTimer();
+  else if (action === "resume") resumeTimer();
+  else if (action === "stop") stopTimer();
+  else if (action === "switch") switchTimer();
+  else if (action === "quick-start") { var q = quickList[parseInt(id, 10)]; if (q) startTimer(q.code, q.task, ""); }
+  else if (action === "manual") entryModal(null);
+
+  else if (action === "del-entry") { if (confirm("Delete this entry?")) { pushUndo(); state.entries = state.entries.filter(function (e) { return e.id !== id; }); save(); render(); } }
+  else if (action === "edit-entry") { var en = state.entries.filter(function (e) { return e.id === id; })[0]; if (en) entryModal(en); }
+  else if (action === "cycle-status") {
+    var ei = state.entries.filter(function (e) { return e.id === id; })[0];
+    if (ei) {
+      pushUndo(); var cur = statusOf(ei);
+      if (entryInvoice(ei)) ei.status = cur === "paid" ? "sent" : "paid";
+      else ei.status = cur === "unbilled" ? "sent" : cur === "sent" ? "paid" : "unbilled";
+      if (ei.status === "paid") { if (!ei.paidAt) ei.paidAt = Date.now(); } else delete ei.paidAt;
+      delete ei.invoiced; save(); render();
+    }
+  }
+  else if (action === "mark-sent") {
+    var n = 0; pushUndo();
+    repEntries().forEach(function (e) { if (e.code === id && statusOf(e) === "unbilled") { e.status = "sent"; delete e.invoiced; n++; } });
+    save(); render(); toast(n ? n + (n === 1 ? " entry" : " entries") + " marked sent" : "Nothing unbilled in this range");
+  }
+  else if (action === "mark-unbilled") {
+    var n = 0, skipped = 0; pushUndo();
+    repEntries().forEach(function (e) {
+      if (e.code === id && statusOf(e) === "sent") {
+        if (entryInvoice(e)) { skipped++; return; }
+        e.status = "unbilled"; delete e.invoiced; n++;
+      }
+    });
+    save(); render();
+    toast(n ? n + (n === 1 ? " entry" : " entries") + " moved to unbilled" + (skipped ? ", " + skipped + " on an invoice left as is" : "")
+      : (skipped ? "That sent time is on an invoice. Void it to change it." : "Nothing sent in this range"));
+  }
+  else if (action === "mark-paid") {
+    var n = 0; pushUndo();
+    repEntries().forEach(function (e) { if (e.code === id && statusOf(e) === "sent") { e.status = "paid"; e.paidAt = Date.now(); delete e.invoiced; n++; } });
+    save(); render(); toast(n ? n + (n === 1 ? " entry" : " entries") + " marked paid" : "Nothing waiting on payment in this range");
+  }
+  else if (action === "print-job") printSummary(id);
+  else if (action === "print-now") { setPrintTitle(); window.print(); }
+  else if (action === "print-close") closePrint();
+  else if (action === "make-invoice") invoiceModal(id);
+  else if (action === "invoice-preview") previewInvoice();
+  else if (action === "invoice-save") saveInvoice();
+  else if (action === "view-invoice") { var ivv = state.invoices.filter(function (iv) { return iv.id === id; })[0]; if (ivv) renderInvoice(ivv, true); }
+  else if (action === "void-invoice") voidInvoice(id);
+  else if (action === "save-settings") saveSettings();
+
+  else if (action === "modal-cancel" || action === "overlay") { if (action === "overlay" && ev.target.closest(".modal")) return; closeModal(); }
+  else if (action === "modal-save") {
+    var mode = el.getAttribute("data-mode");
+    var code = document.getElementById("mCode").value.trim();
+    if (!code) { document.getElementById("mCode").classList.add("invalid"); return; }
+    var task = document.getElementById("mTask").value, notes = document.getElementById("mNotes").value.trim(), s, e2, dur;
+    var rateRaw = document.getElementById("mRate").value.trim();
+    var entRate = rateRaw === "" ? null : parseFloat(rateRaw);
+    if (entRate !== null && (isNaN(entRate) || entRate < 0)) { alert("Please enter a valid rate, or leave it blank to use the job rate."); return; }
+    if (mode === "duration") {
+      s = new Date(document.getElementById("mStart2").value).getTime();
+      dur = parseDuration(document.getElementById("mDur").value);
+      if (isNaN(s)) { alert("Please set a start date and time."); return; }
+      if (!dur) { alert("Please enter a duration like 45m or 1h 30m."); return; }
+      e2 = s + dur * 1000;
+    } else {
+      s = new Date(document.getElementById("mStart").value).getTime();
+      e2 = new Date(document.getElementById("mEnd").value).getTime();
+      if (isNaN(s) || isNaN(e2) || e2 < s) { alert("Please check the start and end times."); return; }
+      dur = Math.round((e2 - s) / 1000);
+    }
+    pushUndo();
+    if (!findJob(code)) state.jobs.push({ id: uid(), code: code, client: "", clientEmail: "", description: "", rate: null, startDate: "", notes: "", archived: false });
+    if (id) state.entries.forEach(function (en) { if (en.id === id) { en.code = code; en.task = task; en.start = s; en.end = e2; en.duration = dur; en.notes = notes; en.rate = entRate; } });
+    else state.entries.push({ id: uid(), code: code, task: task, start: s, end: e2, duration: dur, notes: notes, status: "unbilled", rate: entRate });
+    save(); closeModal(); render();
+  }
+
+  else if (action === "add-job") {
+    var code = document.getElementById("newCode").value.trim();
+    if (!code) { document.getElementById("newCode").classList.add("invalid"); return; }
+    if (findJob(code)) { toast("That code already exists"); return; }
+    pushUndo();
+    var nClient = document.getElementById("newClient").value.trim();
+    var nEmail = document.getElementById("newEmail").value.trim();
+    var cli = linkOrCreateClient(nClient, nEmail);
+    state.jobs.push({ id: uid(), code: code, clientId: cli ? cli.id : null, client: cli ? cli.company : "", clientEmail: "", description: document.getElementById("newDesc").value.trim(), rate: document.getElementById("newRate").value ? parseFloat(document.getElementById("newRate").value) : null, startDate: document.getElementById("newStart").value || "", notes: document.getElementById("newNotes").value.trim(), archived: false });
+    save(); render(); toast("Job added");
+  }
+  else if (action === "edit-job") { var j = jobById(id); if (j) jobModal(j); }
+  else if (action === "job-save") {
+    var j2 = jobById(id);
+    if (j2) { pushUndo(); var nc = document.getElementById("jCode").value.trim(); if (nc) j2.code = nc;
+      var jc = linkOrCreateClient(document.getElementById("jClient").value.trim(), ""); j2.clientId = jc ? jc.id : null; j2.client = jc ? jc.company : ""; j2.description = document.getElementById("jDesc").value.trim();
+      var rr = document.getElementById("jRate").value; j2.rate = rr ? parseFloat(rr) : null; j2.startDate = document.getElementById("jStart").value || ""; j2.notes = document.getElementById("jNotes").value.trim();
+      save(); closeModal(); render(); }
+  }
+  else if (action === "archive-job") { var j3 = jobById(id); if (j3) { pushUndo(); j3.archived = true; save(); render(); } }
+  else if (action === "restore-job") { var j4 = jobById(id); if (j4) { pushUndo(); j4.archived = false; save(); render(); } }
+  else if (action === "del-job") { deleteJob(id); }
+
+  else if (action === "add-client") { clientModal(null); }
+  else if (action === "edit-client") { var cc = clientById(id); if (cc) clientModal(cc); }
+  else if (action === "client-save") { saveClient(id); }
+  else if (action === "del-client") { deleteClient(id); }
+  else if (action === "toggle-client") { clientExpanded[id] = !clientExpanded[id]; render(); }
+
+  else if (action === "add-task") { var ti = document.getElementById("newTask"), v = ti.value.trim(); if (v && state.tasks.indexOf(v) === -1) { pushUndo(); state.tasks.push(v); save(); render(); } }
+  else if (action === "edit-task") { taskEditIndex = parseInt(id, 10); render(); }
+  else if (action === "save-task") { var tin = document.getElementById("taskEditInput"); if (tin) renameTask(taskEditIndex, tin.value); }
+  else if (action === "cancel-task") { taskEditIndex = -1; render(); }
+  else if (action === "del-task") { pushUndo(); state.tasks.splice(parseInt(id, 10), 1); save(); render(); }
+  else if (action === "move-task-up") { var mi = parseInt(id, 10); if (mi > 0) { pushUndo(); var tmp = state.tasks[mi - 1]; state.tasks[mi - 1] = state.tasks[mi]; state.tasks[mi] = tmp; save(); render(); } }
+  else if (action === "move-task-down") { var md = parseInt(id, 10); if (md < state.tasks.length - 1) { pushUndo(); var tmp2 = state.tasks[md + 1]; state.tasks[md + 1] = state.tasks[md]; state.tasks[md] = tmp2; save(); render(); } }
+
+  else if (action === "toggle-series") { state.seriesCollapsed[id] = !state.seriesCollapsed[id]; save(); render(); }
+  else if (action === "set-finyear") { repFinYear = parseInt(id, 10); render(); }
+  else if (action === "toggle-show-paid-invoices") { state.showPaidInvoices = !state.showPaidInvoices; saveLocal(); render(); }
+  else if (action === "toggle-show-paid") { state.showPaidJobs = !state.showPaidJobs; saveLocal(); render(); }
+  else if (action === "toggle-all-series") {
+    var keys = {}; activeJobs().forEach(function (j) { keys[seriesOf(j.code)] = 1; });
+    var ks = Object.keys(keys), allCol = ks.every(function (s) { return state.seriesCollapsed[s]; });
+    ks.forEach(function (s) { if (allCol) delete state.seriesCollapsed[s]; else state.seriesCollapsed[s] = true; });
+    save(); render();
+  }
+  else if (action === "toggle-tasktypes") { taskTypesOpen = !taskTypesOpen; taskEditIndex = -1; render(); }
+  else if (action === "toggle-job") { repExpanded[id] = !repExpanded[id]; render(); }
+  else if (action === "collapse-all-jobs") { repExpanded = {}; render(); }
+  else if (action === "rep-range") { setQuickRange(id); render(); }
+  else if (action === "export-csv") exportCsv();
+  else if (action === "backup") { downloadFile("job-tracker-backup-" + todayKey() + ".json", JSON.stringify(state, null, 2), "application/json"); toast("Backup downloaded"); }
+  else if (action === "sync-now") { if (!syncConf) { if (isPhone()) deviceModal(); else { view = "settings"; render(); } } else if (SYNC.state === "error") { toast(syncErrorText(SYNC.err)); syncNow(); } else syncNow(true); }
+  else if (action === "sync-setup") syncSetupModal();
+  else if (action === "sync-go") syncConnectClick();
+  else if (action === "sync-copy") { if (syncConf) copyText(syncCodeOf(syncConf), "Sync code copied. Paste it into Connect to sync on the other device."); }
+  else if (action === "sync-sheet") { if (syncConf && syncConf.sheet) window.open(syncConf.sheet, "_blank"); }
+  else if (action === "sync-stop") { if (confirm("Stop syncing on this device? Your data stays here; it just stops updating with the other devices.")) { stopSync(); closeModal(); render(); toast("Sync stopped on this device"); } }
+  else if (action === "save-who") { var wv = (document.getElementById("setWho").value || "").trim(); if (wv) { Local.set(WHO_KEY, wv); render(); toast("Name saved"); } }
+  else if (action === "set-theme") { Local.set(THEME_KEY, id); applyTheme(); if (document.getElementById("modalRoot").innerHTML) deviceModal(); else render(); }
+  else if (action === "device-settings") deviceModal();
+  else if (action === "toggle-add-job") { addJobOpen = true; render(); var nc = document.getElementById("newCode"); if (nc) nc.focus(); }
+  else if (action === "welcome-restore") { document.getElementById("restoreFile").click(); }
+  else if (action === "restore") { document.getElementById("restoreFile").click(); }
+
+  else if (action === "undo") undo();
+  else if (action === "redo") redo();
+
+  else if (action === "forgot-keep") { closeModal(); save(); startTick(); }
+  else if (action === "forgot-trim") { logTimer(state.lastActive); state.timer = null; save(); closeModal(); render(); toast("Timer stopped at last active time"); }
+});
+
+document.body.addEventListener("click", function (ev) {
+  var seg = ev.target.closest("#entrySeg button"); if (!seg) return;
+  var m = seg.getAttribute("data-mode");
+  document.querySelectorAll("#entrySeg button").forEach(function (b) { b.classList.toggle("active", b === seg); });
+  document.getElementById("durFields").classList.toggle("hide", m !== "duration");
+  document.getElementById("timeFields").classList.toggle("hide", m !== "times");
+  var sv = document.querySelector('[data-action="modal-save"]'); if (sv) sv.setAttribute("data-mode", m);
+});
+
+document.body.addEventListener("change", function (ev) {
+  if (ev.target.id === "roundingSel") { state.settings.rounding = ev.target.value; save(); render(); }
+  if (ev.target.id === "restoreFile") {
+    var f = ev.target.files[0]; if (!f) return;
+    if (hasData() && !confirm("Restoring will replace everything currently in this tracker" + (syncConf ? ", on every synced device" : "") + ". Continue?")) { ev.target.value = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { var data = JSON.parse(reader.result); if (!data || !data.jobs || !data.entries) throw new Error("bad");
+        pushUndo();
+        var keepTimer = state.timer, keepLocal = { seriesCollapsed: state.seriesCollapsed, showPaidJobs: state.showPaidJobs, showPaidInvoices: state.showPaidInvoices, lastActive: state.lastActive };
+        state = { jobs: data.jobs, entries: data.entries, clients: data.clients, invoices: data.invoices, settings: data.settings, tasks: data.tasks,
+          timer: keepTimer, seriesCollapsed: keepLocal.seriesCollapsed || {}, showPaidJobs: keepLocal.showPaidJobs, showPaidInvoices: keepLocal.showPaidInvoices, lastActive: keepLocal.lastActive };
+        /* records from a backup were added before "Added by" existed: leave them unmarked */
+        ["jobs", "entries", "clients", "invoices"].forEach(function (k) { (state[k] || []).forEach(function (r) { if (r.addedBy === undefined) r.addedBy = ""; }); });
+        if (!state.tasks) state.tasks = DEFAULT_TASKS.slice(); if (!state.settings) state.settings = { rounding: "off" }; if (!state.seriesCollapsed) state.seriesCollapsed = {};
+        if (!state.invoices) state.invoices = [];
+        if (!state.settings.business) state.settings.business = blankBusiness();
+        if (!state.settings.payment) state.settings.payment = blankPayment();
+        if (state.settings.dueDays === undefined) state.settings.dueDays = 30;
+        if (state.settings.gst === undefined) state.settings.gst = false;
+        state.jobs.forEach(function (j) { if (j.clientId === undefined) j.clientId = null; });
+        if (!state.clients) { state.clients = []; buildClientsFromJobs(); }
+        applyMigrations(); closeModal(); save(); render(); toast("Data restored" + (syncConf ? ". Syncing to your Google Sheet." : ". Next: Settings, Connect to sync."));
+      } catch (e) { alert("That file could not be read as a backup."); }
+    };
+    reader.readAsText(f);
+  }
+});
+
+document.addEventListener("click", function (ev) { if (!ev.target.closest("#jobCombo")) hidePanel(); });
+
+document.body.addEventListener("input", function (ev) {
+  var t = ev.target;
+  if (t && t.tagName === "TEXTAREA") autoGrow(t);
+  if (t && t.id === "clientSearch") { clientQuery = t.value; filterClients(); }
+});
+document.body.addEventListener("keydown", function (ev) {
+  var inField = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
+  if ((ev.ctrlKey || ev.metaKey) && !inField && (ev.key === "z" || ev.key === "Z")) { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && !inField && (ev.key === "y" || ev.key === "Y")) { ev.preventDefault(); redo(); return; }
+  if (ev.key === "Enter" && ev.target.id === "newTask") { ev.preventDefault(); var v = ev.target.value.trim(); if (v && state.tasks.indexOf(v) === -1) { pushUndo(); state.tasks.push(v); save(); render(); var n = document.getElementById("newTask"); if (n) n.focus(); } }
+  if (ev.key === "Enter" && ev.target.id === "taskEditInput") { ev.preventDefault(); renameTask(taskEditIndex, ev.target.value); return; }
+  if (ev.key === "Escape" && ev.target.id === "taskEditInput") { ev.preventDefault(); taskEditIndex = -1; render(); return; }
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest) {
+    var sh = ev.target.closest('[data-action="toggle-series"]'); if (sh) { ev.preventDefault(); var s = sh.getAttribute("data-id"); state.seriesCollapsed[s] = !state.seriesCollapsed[s]; save(); render(); return; }
+    var th = ev.target.closest('[data-action="toggle-tasktypes"]'); if (th) { ev.preventDefault(); taskTypesOpen = !taskTypesOpen; render(); return; }
+    var jh = ev.target.closest('[data-action="toggle-job"]'); if (jh) { ev.preventDefault(); var code = jh.getAttribute("data-id"); repExpanded[code] = !repExpanded[code]; render(); return; }
+    var clh = ev.target.closest('[data-action="toggle-client"]'); if (clh) { ev.preventDefault(); var clid = clh.getAttribute("data-id"); clientExpanded[clid] = !clientExpanded[clid]; render(); return; }
+  }
+  if (ev.key === "Escape") { closeModal(); closePrint(); }
+});
+
+/* ---------- boot ---------- */
+bootApp();
+</script>
+</body>
+</html>
