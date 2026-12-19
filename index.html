@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Job Tracker">
+<meta name="apple-mobile-web-app-title" content="My Jobs">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Job Tracker</title>
+<title>My Jobs</title>
 <script>(function(){try{var t=localStorage.getItem("jobTracker.theme");document.documentElement.setAttribute("data-theme",t==="light"||t==="match"?t:"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <style>
   :root {
@@ -407,13 +407,35 @@
     .cd-v a { color: var(--accent-text); }
   }
 </style>
+<style id="splashCss">
+/* Starter screen (1.1). Colours come from the app's own theme variables, so Dark / Light / Match device all work. */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:var(--bg);color:var(--text);font-family:var(--sans);
+ transition:opacity .3s ease;cursor:pointer;-webkit-user-select:none;user-select:none;padding-bottom:6vh}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-ic{width:108px;height:108px;border-radius:24px;display:block;
+ box-shadow:0 0 42px 12px rgba(91,141,239,.32);animation:spIn .35s ease-out both,spGlow 2.4s ease-in-out .35s infinite}
+#splash .sp-nm{font-size:25px;font-weight:700;margin-top:22px;letter-spacing:.2px;animation:spIn .35s ease-out .05s both}
+#splash .sp-cr{position:absolute;left:0;right:0;bottom:calc(42px + env(safe-area-inset-bottom));text-align:center;animation:spFade .4s ease-out .15s both}
+#splash .sp-ln{width:40px;height:2px;border-radius:1px;background:var(--border-strong);margin:0 auto 11px}
+#splash .sp-by{display:block;font-size:10px;letter-spacing:4px;color:var(--faint);margin-bottom:6px;padding-left:4px}
+#splash .sp-j{font-size:14px;letter-spacing:5px;font-weight:600;padding-left:5px;white-space:pre}
+@keyframes spIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spGlow{50%{box-shadow:0 0 56px 18px rgba(91,141,239,.48)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+</style>
 </head>
 <body>
-<div id="splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);color:var(--text);font:700 22px system-ui,-apple-system,sans-serif;z-index:100"><span style="width:14px;height:14px;border-radius:4px;background:#5b8def"></span>Job Tracker</div>
+<div id="splash" role="img" aria-label="My Jobs, by J-14 Projects">
+  <img class="sp-ic" src="icon-512.png" alt="">
+  <div class="sp-nm">My Jobs</div>
+  <div class="sp-cr"><div class="sp-ln"></div><span class="sp-by">BY</span><span class="sp-j">J-14  PROJECTS</span></div>
+</div>
 <div class="wrap">
-  <div class="browser-note" id="browserNote">You are in the browser. For the app, open Job Tracker from its Home Screen icon (Safari: Share, then Add to Home Screen).</div>
+  <div class="browser-note" id="browserNote">You are in the browser. For the app, open My Jobs from its Home Screen icon (Safari: Share, then Add to Home Screen).</div>
   <header class="top">
-    <div class="brand"><span class="dot"></span> Job Tracker</div>
+    <div class="brand"><span class="dot"></span> My Jobs</div>
     <div class="head-right">
       <button class="sync-pill" id="syncPill" data-action="sync-now" aria-label="Sync now"></button>
       <button class="gear" data-action="device-settings" aria-label="Settings for this phone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
@@ -446,7 +468,7 @@
 "use strict";
 
 /* ---------- storage: this device's copy, kept in the browser ---------- */
-var APP_VERSION = "1.0, 14 Dec 2026";
+var APP_VERSION = "1.1, 19 Dec 2026";
 var DB_KEY = "jobTracker.db";        /* shared data (jobs, time, clients, invoices, settings), this device's copy */
 var SYNC_KEY = "jobTracker.sync";    /* Google Sheet link, key and what was last synced */
 var WHO_KEY = "jobTracker.who";      /* this device's name, for "Added by" */
@@ -525,7 +547,7 @@ var pickerResults = [];
 var pickerHighlight = -1;
 var pendingInvoice = null;
 var draftInvoice = null;
-var printName = "", baseTitle = (typeof document !== "undefined" && document.title) ? document.title : "Job Tracker";
+var printName = "", baseTitle = (typeof document !== "undefined" && document.title) ? document.title : "My Jobs";
 /* Set the browser tab title to the suggested PDF filename while a print preview is open,
    so Save as PDF pre-fills it however the user prints (button, Ctrl+P, or menu). */
 function setPrintTitle() { document.title = printName || baseTitle; }
@@ -731,7 +753,7 @@ function syncNow(manual, hidden) {
 }
 function connectSync(text, name) {
   var p = parseSyncText(text);
-  if (p && p.wrong) return Promise.resolve("That is the sync code for a different app (Shopping List or Fitness Tracker). The Job Tracker has its own Google Sheet; its code starts with JT~.");
+  if (p && p.wrong) return Promise.resolve("That is the sync code for a different app (My Shopping or My Fitness). My Jobs has its own Google Sheet; its code starts with JT~.");
   if (!p) return Promise.resolve(/\/dev\b/.test(text || "") ? "That is the test link. In Apps Script use Deploy > Manage deployments and copy the Web app link that ends in /exec." : "That doesn't look like a sync code. Paste the code from a device that is already syncing (it starts with JT~), or for the very first device the Google Web app link ending in /exec.");
   var key = p.key || randomKey();
   return callSync(p.url, { action: "claim", key: key }).then(function (res) {
@@ -741,7 +763,7 @@ function connectSync(text, name) {
       if (res.error === "network" || res.error === "offline") return "Google didn't answer. Check you're online, and in Apps Script check Deploy > Manage deployments: Execute as Me, and Who has access Anyone (not Anyone with a Google account).";
       return syncErrorText(res.error);
     }
-    if (res.app !== "job-tracker") return "That link belongs to a different script (perhaps the Shopping List's or Fitness Tracker's). Use the Web app link from the Job Tracker's own Google Sheet.";
+    if (res.app !== "job-tracker") return "That link belongs to a different script (perhaps My Shopping's or My Fitness's). Use the Web app link from My Jobs's own Google Sheet.";
     if (name) Local.set(WHO_KEY, name);
     /* a device joining with nothing of its own must take the settings from the sheet, never send its blank ones */
     syncConf = { url: p.url, key: key, cursor: 0, last: 0, h: {}, sheet: res.sheet || "", fresh: !hasData() };
@@ -791,11 +813,19 @@ function syncLineInner() {
   return '<span class="sync-line ' + st[0] + '"><span class="d"></span><b>' + esc(st[1]) + "</b></span>" + (more ? ' <span style="color:var(--faint);font-size:13px">&middot; ' + esc(more) + "</span>" : "");
 }
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }
+/* Starter screen (1.1): at least 2.4 s from launch, then a 0.3 s fade. A tap or click skips it. */
+function hideSplash() {
+  var s = document.getElementById("splash"); if (!s || s.getAttribute("data-going")) return;
+  s.setAttribute("data-going", "1");
+  var go = function () { if (s.className === "out") return; s.className = "out"; setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); var c = document.getElementById("splashCss"); if (c && c.parentNode) c.parentNode.removeChild(c); }, 320); };
+  s.addEventListener("click", go);
+  setTimeout(go, Math.max(0, 2100 - performance.now()));
+}
 function bootApp() {
   loadLocalBits();
   var had = loadDb();
   applyMigrations();
-  var sp = document.getElementById("splash"); if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+  hideSplash();
   render();
   if (!had && !syncConf) welcomeModal();
   else if (state.timer && state.timer.running && state.lastActive && (Date.now() - state.lastActive) > FORGOTTEN_GAP_MS) forgottenTimerModal();
@@ -1427,7 +1457,7 @@ function updateTitle() {
 }
 
 function welcomeModal() {
-  var html = '<div class="overlay"><div class="modal"><h3>Welcome to Job Tracker</h3>'
+  var html = '<div class="overlay"><div class="modal"><h3>Welcome to My Jobs</h3>'
     + '<p style="font-size:14px;color:var(--muted);margin:0 0 14px">There is nothing on this device yet. Pick one:</p>'
     + '<div class="welcome-opt"><b>Already using it on another device?</b><span>Connect with the sync code from that device and everything comes across.</span>' + btn("sync-setup", "Connect to sync", "primary", "") + "</div>"
     + '<div class="welcome-opt desk-only"><b>Moving from the old server version?</b><span>Load the backup file you made with "Back up data", then connect to sync.</span>' + btn("welcome-restore", "Load a backup file", "", iconUpload()) + "</div>"
@@ -1438,7 +1468,7 @@ function welcomeModal() {
 function syncSetupModal() {
   var html = '<div class="overlay" data-action="overlay"><div class="modal"><h3>Connect to sync</h3>'
     + '<p style="font-size:13px;color:var(--muted);margin:0 0 8px"><b style="color:var(--text)">Another device already syncing?</b> Paste its sync code (on that device: Settings or the gear, then Copy sync code). It starts with JT~.</p>'
-    + '<p style="font-size:13px;color:var(--muted);margin:0 0 12px"><b style="color:var(--text)">Very first device?</b> Paste the Web app link from the Job Tracker Google Sheet\'s Apps Script (it ends in /exec). The guide shows the steps.</p>'
+    + '<p style="font-size:13px;color:var(--muted);margin:0 0 12px"><b style="color:var(--text)">Very first device?</b> Paste the Web app link from the My Jobs Google Sheet\'s Apps Script (it ends in /exec). The guide shows the steps.</p>'
     + '<div class="field"><label class="lbl">Your name on this device (shows as "Added by" on the other person\'s devices)</label><input type="text" id="syncWho" value="' + esc(who()) + '" placeholder="John" autocomplete="off"></div>'
     + '<div class="field"><label class="lbl">Sync code or link</label><textarea id="syncIn" rows="3" spellcheck="false" autocomplete="off" style="font-family:var(--mono);font-size:13px"></textarea></div>'
     + '<p id="syncErr" style="color:var(--danger);font-size:13px;margin:0"></p>'
@@ -1484,7 +1514,7 @@ function deviceCards() {
     + '<div style="display:flex;align-items:flex-end">' + btn("save-who", "Save name", "small", "") + "</div></div>"
     + '<p style="font-size:12px;color:var(--faint);margin:8px 0 12px">Use the same name on all your own devices. Things you add show "Added by" this name on the other person\'s devices.</p>'
     + '<label class="lbl">Appearance</label>' + themeSeg()
-    + '<p style="font-size:12px;color:var(--faint);margin:14px 0 0">Job Tracker version ' + esc(APP_VERSION) + "</p></div>";
+    + '<p style="font-size:12px;color:var(--faint);margin:14px 0 0">My Jobs version ' + esc(APP_VERSION) + "</p></div>";
   return html;
 }
 function deviceModal() {
